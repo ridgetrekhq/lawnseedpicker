@@ -156,10 +156,10 @@ export function amazonUrl(asin) {
 // The product shown on the "today" line follows the phase.
 export function productFor(phaseToday) {
   if (phaseToday === 'p1') {
-    // Brief Q10 said "every 3 hours" (8 cycles a day). That is more than any of the
-    // quoted sources, so the line uses every 6 hours: four cycles, inside Iowa State's
-    // "up to four" and Ohio State's "at least four". Flagged to Jon in the handoff.
-    return { id: 'timer', lead: 'Two to four light waterings a day is a timer’s job. On this one, set it to water every 6 hours for a few minutes (four short cycles a day, one of them overnight):' };
+    // Jon, Nov 29: keep this aligned with Iowa State (2 light waterings a day,
+    // up to 4 in hot, windy weather) and Ohio State (at least 4, in daytime hours).
+    // No interval setting is given: an every-N-hours setting would also run overnight.
+    return { id: 'timer', lead: 'A timer keeps up the light, frequent waterings for you. Aim for 2 short waterings a day, up to 4 in hot, windy weather (Iowa State), during daytime hours (Ohio State):' };
   }
   if (phaseToday === 'p2_week1' || phaseToday === 'p2_week2') {
     return { id: 'sprinkler', lead: 'Deeper, less frequent watering needs even coverage:' };
