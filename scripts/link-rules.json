@@ -4,7 +4,8 @@
   "tagByFile": [
     { "match": "^picker/", "tag": "lsppicker-20" },
     { "match": "^clover-windows\\.js$", "tag": "lspchecker-20" },
-    { "match": "^grass-windows\\.js$", "tag": "lspwindow-20" }
+    { "match": "^grass-windows\\.js$", "tag": "lspwindow-20" },
+    { "match": "^watering-plan\\.js$", "tag": "lspwater-20" }
   ],
   "approvedAsins": {
     "B000XS3EHA": "EarthWay hand-operated bag spreader",
@@ -17,7 +18,6 @@
     "B07NLFFXW1": "Bermuda seed blend",
     "B084TSNR79": "Mail-in soil test",
     "B09YTHWYBS": "Melnor XT Turbo oscillating sprinkler",
-    "B0B9DHW65X": "Melnor AquaTimer digital hose timer",
     "B0D9KT3787": "Erosion control blanket",
     "B0DD2KNLPD": "Twin City Seed Blue Resilience tall fescue and bluegrass blend",
     "B0DHSVVY1M": "Envy turf-type tall fescue seed",
