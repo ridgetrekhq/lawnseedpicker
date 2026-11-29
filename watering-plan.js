@@ -137,7 +137,7 @@ export function buildPlan(grassId, seedDate, today) {
 export const WATER_TAG = 'lspwater-20';
 
 export const PRODUCTS = {
-  timer: { asin: 'B0DS1RVNFZ', text: 'RAINPOINT programmable hose timer on Amazon' },
+  timer: { asin: 'B0BMD6534D', text: 'Rain Bird Premium hose-end timer on Amazon' },
   sprinkler: { asin: 'B09YTHWYBS', text: 'Melnor XT Turbo oscillating sprinkler on Amazon' },
   gauge: { asin: 'B0FFSMXBDT', text: 'WondMall stake-mount rain gauge on Amazon' },
   seed: { asin: 'B0GTN8LXC2', text: 'Named-cultivar tall fescue blend on Amazon' }, // shown only to visitors who haven't sown yet (Q12)
@@ -158,8 +158,9 @@ export function productFor(phaseToday) {
   if (phaseToday === 'p1') {
     // Jon, Nov 29: keep this aligned with Iowa State (2 light waterings a day,
     // up to 4 in hot, windy weather) and Ohio State (at least 4, in daytime hours).
-    // No interval setting is given: an every-N-hours setting would also run overnight.
-    return { id: 'timer', lead: 'A timer keeps up the light, frequent waterings for you. Aim for 2 short waterings a day, up to 4 in hot, windy weather (Iowa State), during daytime hours (Ohio State):' };
+    // Rain Bird 1ZEHTMRP (Jon, Nov 29): up to 4 start times a day, so every cycle
+    // can be set in daylight.
+    return { id: 'timer', lead: 'A timer keeps up the light, frequent waterings for you. Set 2 start times a day, up to 4 in hot, windy weather (Iowa State), all in daytime hours (Ohio State):' };
   }
   if (phaseToday === 'p2_week1' || phaseToday === 'p2_week2') {
     return { id: 'sprinkler', lead: 'Deeper, less frequent watering needs even coverage:' };
