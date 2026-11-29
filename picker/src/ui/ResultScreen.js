@@ -127,7 +127,7 @@ const GUIDES = {
   overseed: { href: '/overseeding-fall-vs-spring', title: 'Overseeding: Fall vs. Spring' },
   restart: { href: '/restart-lawn-from-scratch', title: 'How to Restart Your Lawn From Scratch' },
   patch: { href: '/how-to-reseed-a-lawn', title: 'How to Reseed a Lawn' },
-  watering: { href: '/watering-new-grass-seed', title: 'How to Water New Grass Seed' },
+  watering: { href: '/watering-new-grass-seed#schedule', title: 'Get Your Watering Schedule (Dated From the Day You Sow)' },
   when: { href: '/when-to-plant-grass-seed', title: 'When to Plant Grass Seed' },
   drought: { href: '/drought-tolerant-grass', title: 'Drought-Tolerant Grass' },
   howmuch: { href: '/how-much-grass-seed-do-i-need', title: 'How Much Grass Seed Do I Need?' },
