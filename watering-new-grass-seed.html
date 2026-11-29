@@ -33,6 +33,30 @@
   .sources{border-top:1px solid var(--line); margin-top:40px; padding-top:16px; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; font-size:.85rem; color:#6b7a6e}
   .sources a{color:#6b7a6e}
   .sources li{margin:.3em 0}
+  /* Watering schedule tool (same look as the window checkers) */
+  .calc{background:#fff; border:1.5px solid var(--line); border-radius:12px; padding:20px 22px; margin:26px 0;
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+  .calc label{display:block; font-weight:700; color:var(--moss); margin:0 0 8px; font-size:1rem}
+  .calc .row{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:14px}
+  .calc select, .calc input[type=date]{font:inherit; font-size:1rem; padding:9px 12px; border:1.5px solid var(--line); border-radius:8px; background:#fff; max-width:100%}
+  .calc select:focus, .calc input[type=date]:focus{outline:none; border-color:var(--sprout); box-shadow:0 0 0 2px var(--sprout) inset}
+  .calc button{font:inherit; font-weight:700; padding:10px 16px; border-radius:8px; border:0; background:var(--moss); color:#fff; cursor:pointer}
+  .calc button:focus-visible{outline:3px solid var(--sun); outline-offset:2px}
+  .calc .hint{color:#5e6b60; font-size:.88rem; margin:8px 0 0}
+  .calc-out{border-top:1px solid var(--line); margin-top:16px; padding-top:16px}
+  .calc-out:empty{display:none}
+  .calc-out h3{margin:0 0 .4em; color:var(--moss); font-size:1.1rem}
+  .calc-out .verdict{font-size:1.05rem; font-weight:700; color:var(--ink); background:var(--sand); border-left:4px solid var(--sun); padding:10px 14px; border-radius:0 8px 8px 0; margin:12px 0}
+  .calc-out p{margin:.5em 0; font-size:.97rem; line-height:1.55}
+  .calc-out ol{margin:.6em 0; padding-left:1.3em}
+  .calc-out li{margin:.7em 0; font-size:.96rem; line-height:1.5}
+  .calc-out li.now{background:var(--sand); border-radius:6px; padding:6px 8px; margin-left:-8px}
+  .calc-out .step{font-weight:700; color:var(--moss)}
+  .calc-out .note{color:#5e6b60; font-size:.88rem}
+  .calc-buy{margin:12px 0; font-size:.97rem}
+  .calc-buy a{color:var(--moss); font-weight:700}
+  .calc-buy a.btn{color:#fff}
+  .calc-out .others{color:#5e6b60; font-size:.88rem}
 </style>
 </head>
 <body>
@@ -53,7 +77,7 @@
   <article class="wrap">
     <p class="article-meta">New lawn care</p>
     <h1>How to Water New Grass Seed: The Schedule From Seeding to First Mow</h1>
-    <p class="muted">By Jon P. — founder of LawnSeedPicker and home-yard DIY enthusiast · Published July 2, 2026 · Updated July 2, 2026</p>
+    <p class="muted">By Jon P. — founder of LawnSeedPicker and home-yard DIY enthusiast · Published July 2, 2026 · Updated November 29, 2026</p>
 
     <p class="lede"><strong>New grass seed needs light, frequent watering until it germinates — then progressively deeper, less frequent watering as it roots in.</strong> The single rule that decides success: once seed takes up water and starts to sprout, it can't survive drying out. Keep the top inch of soil consistently moist through germination and you've won most of the battle. Here's the full schedule, phase by phase.</p>
 
@@ -61,23 +85,64 @@
       <strong>Heads up:</strong> Some links on this page are affiliate links — if you buy through them we may earn a small commission at no extra cost to you. It doesn't change what we recommend. <a href="/disclosure">Full disclosure</a>.
     </div>
 
+    <p><strong>Get your dated watering schedule:</strong> pick what you sowed and the day you sowed it. You'll get each phase with its dates, which phase you're in today, and a calendar file with a reminder at each change. Every step quotes the extension source it comes from.</p>
+
+    <div class="calc" id="schedule">
+      <form id="planform" novalidate>
+        <label for="grass">What did you sow?</label>
+        <div class="row">
+          <select id="grass">
+            <option value="">Choose a grass</option>
+            <option value="mix_kbg">A mix that contains Kentucky bluegrass</option>
+            <option value="mix_no_kbg">A mix without Kentucky bluegrass</option>
+            <option value="tall_fescue">Tall fescue</option>
+            <option value="kbg">Kentucky bluegrass</option>
+            <option value="per_rye">Perennial ryegrass</option>
+            <option value="fine_fescue">Fine fescue (chewings, red, sheep)</option>
+            <option value="bermuda">Bermudagrass (hulled seed)</option>
+            <option value="zoysia">Zoysia (japonica)</option>
+            <option value="centipede">Centipedegrass</option>
+          </select>
+        </div>
+        <label for="sown">When did you sow it (or when will you)?</label>
+        <div class="row">
+          <input id="sown" type="date">
+          <button type="submit">Make my schedule</button>
+        </div>
+        <p class="hint">Not sure of the mix? Check the label: if Kentucky bluegrass is listed, choose the first option. Nothing you enter leaves your browser.</p>
+      </form>
+      <div class="calc-out" id="out" aria-live="polite"></div>
+      <noscript><p class="hint">The schedule maker needs JavaScript. The phases and their sources are written out below.</p></noscript>
+    </div>
+    <p class="muted">Sowed clover? None of the extension sources behind this schedule covers watering clover, so the tool doesn't offer it. See <a href="/clover-seed-calculator">the clover seed calculator</a> and <a href="/when-to-plant-clover">when to plant clover</a>.</p>
+
     <h2>The one rule: never let the seedbed dry out</h2>
     <p>A grass seed sitting dry in the bag is dormant and patient. The moment it absorbs water, germination starts — and from that point on, drying out kills it. That's why a seeded area that gets watered enthusiastically for three days and then skipped over a hot weekend comes up thin and spotty: a portion of the seed sprouted and died. Until germination is complete, the goal is simple — the top inch or so of soil stays moist at all times, without ever turning to standing water.</p>
 
     <h2>The three-phase watering schedule</h2>
     <p>Watering new seed isn't one schedule — it's three, and the transitions matter as much as the frequency.</p>
     <ul>
-      <li><strong>Phase 1 — Seeding until germination: light and frequent.</strong> Water two to three times a day for roughly five to ten minutes per session — just enough to re-moisten the surface without creating puddles or runoff. Midday heat and wind dry the surface fastest, so a morning session, a midday touch-up, and a late-afternoon pass is a good rhythm. A light straw mulch stretches the time between waterings by slowing evaporation.</li>
-      <li><strong>Phase 2 — After germination: fewer, deeper sessions.</strong> Once the new grass is up, shift to watering once a day, then every other day, letting each session soak deeper. This pulls roots downward as they chase the moisture. If the top layer stays saturated around young seedlings instead, you invite shallow roots and disease.</li>
-      <li><strong>Phase 3 — After the first few mows: deep and infrequent.</strong> Once the lawn is established, transition to the normal rule of thumb — about an inch of water per week including rainfall, delivered in one or two deep sessions rather than daily sprinkles. Deep, infrequent watering is what builds the drought-resistant root system you want long term.</li>
+      <li><strong>Phase 1 — Seeding until germination: light and frequent.</strong> Iowa State says the surface of a newly seeded lawn "should not be allowed to dry".<!-- src: IowaState_FAQ_Water_Newly_Seeded_Lawn.pdf p.1 "the surface of a newly seeded lawn should not be allowed to dry" --> Water just enough to wet the top inch, without puddles or runoff, usually twice a day and up to four times in hot, windy weather.<!-- src: IowaState_FAQ_Water_Newly_Seeded_Lawn.pdf p.1 --> The other sources agree on light and often but differ on how often: Purdue says "two to four times daily depending on the weather",<!-- src: Purdue_AY-3-W_Seeding.pdf p.3 "two to four times daily depending on the weather" --> K-State says light watering "once or twice a day or more",<!-- src: KState_MF2802_Watering_New_Lawns.pdf p.1 "Light watering once or twice a day or more may be required to keep the seedbed moist" --> and Ohio State suggests at least four light cycles a day before the leaves come up.<!-- src: OSU_Turfgrass_Establishment_Irrigation.pdf p.1 --></li>
+      <li><strong>Phase 2 — After germination: fewer, deeper sessions.</strong> K-State gives the only dated taper: when germination is complete and the seedlings are 1 inch tall, water every other day, about 1/4 inch each time;<!-- src: KState_MF2802_Watering_New_Lawns.pdf p.1 "stretch the watering interval to every other day, applying 1/4 inch of water each time" --> in the second week, every third day, about 1/2 inch each time.<!-- src: KState_MF2802_Watering_New_Lawns.pdf p.1 "During the second week after complete germination, water every third day" --> Deeper, less frequent watering pulls roots down as they chase the moisture.</li>
+      <li><strong>Phase 3 — Established: deep and infrequent.</strong> After that, K-State says 1 inch of water every 5 to 7 days should support the new grass.<!-- src: KState_MF2802_Watering_New_Lawns.pdf p.1 "Thereafter, 1 inch of water every 5 to 7 days should support the stand of new seedling grass" --> Iowa State: "A thorough watering once a week should be adequate for new grass that has been mowed 2 or 3 times."<!-- src: IowaState_FAQ_Water_Newly_Seeded_Lawn.pdf p.1 "A thorough watering once a week should be adequate for new grass that has been mowed 2 or 3 times" --></li>
     </ul>
-    <p>Remembering to turn the tap on and off at each stage is the hard part; a <a href="https://www.amazon.com/dp/B0B9DHW65X/?tag=lawnseedpicke-20" rel="noopener sponsored" target="_blank">digital hose timer like the Melnor AquaTimer</a> can run the phase-by-phase schedule for you.</p>
+    <p>Remembering to turn the tap on and off at each stage is the hard part; a <a href="https://www.amazon.com/dp/B0DS1RVNFZ/?tag=lawnseedpicke-20" rel="noopener sponsored" target="_blank">programmable hose timer like this RAINPOINT one</a> can run the short, frequent cycles for you.</p>
+
+    <div class="card">
+      <h3>What you need for this schedule</h3>
+      <ul>
+        <li><strong>A hose timer for the first weeks.</strong> Several light waterings a day, every day, is easy to miss by hand. One option is the <a href="https://www.amazon.com/dp/B0DS1RVNFZ/?tag=lawnseedpicke-20" rel="noopener sponsored" target="_blank">RAINPOINT programmable hose timer on Amazon</a>.</li>
+        <li><strong>A gentle sprinkler for the taper.</strong> The deeper waterings need even coverage that doesn't wash seed into drifts. One option is the <a href="https://www.amazon.com/dp/B09YTHWYBS/?tag=lawnseedpicke-20" rel="noopener sponsored" target="_blank">Melnor XT Turbo oscillating sprinkler on Amazon</a>.</li>
+        <li><strong>A rain gauge.</strong> The schedule is measured in inches of water, and rain counts. Set a gauge where the sprinkler reaches it. One option is the <a href="https://www.amazon.com/dp/B0FFSMXBDT/?tag=lawnseedpicke-20" rel="noopener sponsored" target="_blank">WondMall stake-mount rain gauge on Amazon</a>.</li>
+        <li><strong>Can't water often enough? A light straw mulch.</strong> Purdue: "Mulching the area will prevent erosion and conserve water."<!-- src: Purdue_AY-3-W_Seeding.pdf p.3 "Mulching the area will prevent erosion and conserve water" --> K-State says you should be able to see soil through the straw layer.<!-- src: KState_MF2802_Watering_New_Lawns.pdf p.1 "You should be able to see soil through the straw layer" --> Mulch helps the seedbed hold water; it doesn't replace watering. One option for a small area is the <a href="https://www.amazon.com/dp/B00GRSV3X2/?tag=lawnseedpicke-20" rel="noopener sponsored" target="_blank">EZ-Straw seed germination blanket on Amazon</a>.</li>
+      </ul>
+    </div>
 
     <h2>How long does grass seed take to germinate?</h2>
-    <p>How long Phase 1 lasts depends on what you planted. Perennial ryegrass is the sprinter — often up within a week. Tall fescue and the fine fescues typically take one to two weeks. Kentucky bluegrass is famously slow: two to four weeks is normal, and it will test your patience. Warm-season seed like bermudagrass and zoysia needs genuinely warm soil and can take two to four weeks as well. Not sure which of these you should even be planting? <a href="/picker/">The LawnSeedPicker calculator</a> matches a grass to your zip code and yard conditions.</p>
+    <p>How long Phase 1 lasts depends on what you planted. UT Extension's table gives approximate days to germinate: perennial ryegrass 3 to 7, tall fescue 6 to 12, the fine fescues 6 to 14, and Kentucky bluegrass 14 to 21.<!-- src: UTenn_W160-B_Seeding.pdf p.2 --> For warm-season grasses it gives hulled bermudagrass 10 to 20, centipedegrass 10 to 20 and zoysia 10 to 14; unhulled bermuda seed "often requires 14 to 21 days or longer".<!-- src: UTenn_W160-B_Seeding.pdf p.2 "Unhulled seed often requires 14 to 21 days or longer to germinate" --> Not sure which of these you should even be planting? <a href="/picker/">The LawnSeedPicker calculator</a> matches a grass to your zip code and yard conditions.</p>
 
     <h2>The mistake that ruins seed mixes</h2>
-    <p>Here's the failure almost nobody warns you about: most cool-season lawns are seeded with a mix, and the components germinate at different speeds. The ryegrass comes up in a week, the yard looks green, and the watering stops — while the Kentucky bluegrass in the same mix hasn't even germinated yet. The result is a lawn missing its best component. Keep Phase 1 watering going for the <em>slowest</em> grass in your mix, not the first green flush you see. If your mix contains bluegrass, that means holding the schedule for a solid three to four weeks.</p>
+    <p>Here's the failure almost nobody warns you about: most cool-season lawns are seeded with a mix, and the components germinate at different speeds. The ryegrass comes up in a week, the yard looks green, and the watering stops — while the Kentucky bluegrass in the same mix hasn't even germinated yet. The result is a lawn missing its best component. Keep Phase 1 watering going for the <em>slowest</em> grass in your mix, not the first green flush you see. If your mix contains bluegrass, that means holding Phase 1 until the bluegrass is up, which UT Extension puts at 14 to 21 days.<!-- src: UTenn_W160-B_Seeding.pdf p.2 --></p>
 
     <h2>Other common watering mistakes</h2>
     <ul>
@@ -88,7 +153,7 @@
     </ul>
 
     <h2>When can you mow new grass?</h2>
-    <p>Wait until the new grass reaches about three to three and a half inches, and never remove more than a third of the blade height in one cut. Let the soil surface firm up before the first mow — mowing a soft, wet seedbed tears seedlings out by the roots. After two or three mows, the lawn can move to the Phase 3 deep-and-infrequent schedule.</p>
+    <p>Sooner than most people think. Purdue says to start mowing early: Kentucky bluegrass, perennial ryegrass and fine fescue at 1.5 inches, and tall fescue at 2.0 inches.<!-- src: Purdue_AY-3-W_Seeding.pdf p.3 --> Let the soil surface firm up before the first mow — mowing a soft, wet seedbed tears seedlings out by the roots. Once the new grass has been mowed 2 or 3 times, Iowa State says a thorough weekly watering should be enough.<!-- src: IowaState_FAQ_Water_Newly_Seeded_Lawn.pdf p.1 "A thorough watering once a week should be adequate for new grass that has been mowed 2 or 3 times" --></p>
 
     <p>Seeding in the right season makes all of this dramatically easier — cool nights and fall moisture do half the watering work for you. See <a href="/when-to-plant-grass-seed">when to plant grass seed</a> for the timing windows, and if you're patching rather than starting fresh, the <a href="/how-to-reseed-a-lawn">reseeding guide</a> covers prep and seed-to-soil contact. Still need seed? Look for <a href="https://www.amazon.com/dp/B0GTN8LXC2/?tag=lawnseedpicke-20" target="_blank" rel="noopener sponsored">named-cultivar blends</a> rather than unlabeled contractor mixes.</p>
 
@@ -100,13 +165,16 @@
       <h2>Frequently asked questions</h2>
 
       <h3>How often should you water new grass seed?</h3>
-      <p>Two to three times a day, lightly, until germination — the goal is to keep the top inch of soil consistently moist without puddling. After the grass is up, shift to once a day, then every other day, watering deeper each time.</p>
+      <p>Lightly and often until it germinates: usually twice a day, and up to four times in hot, windy weather (Iowa State).<!-- src: IowaState_FAQ_Water_Newly_Seeded_Lawn.pdf p.1 --> Once the seedlings are about an inch tall, K-State tapers to every other day, then every third day.<!-- src: KState_MF2802_Watering_New_Lawns.pdf p.1 --></p>
+
+      <h3>How long should you water new grass seed?</h3>
+      <p>Until the slowest grass you sowed is up, then through a two-week taper. That's roughly three weeks of frequent watering for a mix with Kentucky bluegrass, which UT Extension says takes 14 to 21 days to germinate,<!-- src: UTenn_W160-B_Seeding.pdf p.2 --> and less for ryegrass or tall fescue. After the taper, K-State says 1 inch of water every 5 to 7 days.<!-- src: KState_MF2802_Watering_New_Lawns.pdf p.1 --> <a href="#schedule">Make your dated schedule</a> above.</p>
 
       <h3>Can you overwater new grass seed?</h3>
       <p>Yes. Standing water and runoff wash seed out of position, and a constantly saturated seedbed invites rot and damping-off disease in seedlings. Moist is the target — not soaked. If you see puddles or water moving across the surface, you're applying too much at once.</p>
 
       <h3>When can I stop watering new grass every day?</h3>
-      <p>Once germination is complete for every grass in your mix — including slow ones like Kentucky bluegrass — start tapering: daily for a week or so, then every other day, then twice a week. After the first few mows, settle into roughly an inch of water per week including rain.</p>
+      <p>Once germination is complete for every grass in your mix, including slow ones like Kentucky bluegrass, and the seedlings are about an inch tall. K-State's taper is every other day for a week, then every third day for a week, then 1 inch every 5 to 7 days.<!-- src: KState_MF2802_Watering_New_Lawns.pdf p.1 --></p>
 
       <h3>What's the best time of day to water grass seed?</h3>
       <p>Morning. Evaporation is low, so more water reaches the soil, and the surface has the whole day to breathe. Avoid evening watering — grass that stays wet overnight is far more prone to fungal disease, and seedlings are especially vulnerable.</p>
@@ -119,6 +187,7 @@
         <li>Penn State Extension — <em>Lawn Establishment</em>.</li>
         <li>Cornell University Turfgrass Program — <em>Seeding Rates</em>.</li>
         <li>Rutgers New Jersey Agricultural Experiment Station, Cooperative Extension — <em>Turfgrass Seed and Seed Mixtures</em> (Fact Sheet FS684).</li>
+        <li>Watering schedule: Kansas State University Research and Extension — <em>Watering New Lawns</em>; Iowa State University Extension and Outreach — <em>How should I water a newly seeded lawn?</em>; Purdue University Turf Science — <em>Establishing Turfgrass Areas From Seed</em>; Ohio State University, Buckeye Turf — <em>Turfgrass Establishment Series: Irrigation</em>; University of Tennessee Extension — <em>Turfgrass Establishment: Seeding</em>, for germination days.</li>
       </ul>
     </div>
 
@@ -148,20 +217,132 @@
       "author": { "@type": "Person", "name": "Jon P." },
       "publisher": { "@type": "Organization", "name": "LawnSeedPicker" },
       "datePublished": "2026-07-02",
-      "dateModified": "2026-07-02",
+      "dateModified": "2026-11-29",
       "mainEntityOfPage": "https://lawnseedpicker.com/watering-new-grass-seed"
     },
     {
       "@type": "FAQPage",
       "mainEntity": [
-        { "@type": "Question", "name": "How often should you water new grass seed?", "acceptedAnswer": { "@type": "Answer", "text": "Two to three times a day, lightly, until germination. The goal is to keep the top inch of soil consistently moist without puddling. After the grass is up, shift to once a day, then every other day, watering deeper each time." } },
+        { "@type": "Question", "name": "How often should you water new grass seed?", "acceptedAnswer": { "@type": "Answer", "text": "Lightly and often until it germinates: usually twice a day, and up to four times in hot, windy weather (Iowa State). Once the seedlings are about an inch tall, K-State tapers to every other day, then every third day." } },
+        { "@type": "Question", "name": "How long should you water new grass seed?", "acceptedAnswer": { "@type": "Answer", "text": "Until the slowest grass you sowed is up, then through a two-week taper. That is roughly three weeks of frequent watering for a mix with Kentucky bluegrass, which UT Extension says takes 14 to 21 days to germinate, and less for ryegrass or tall fescue. After the taper, K-State says 1 inch of water every 5 to 7 days." } },
         { "@type": "Question", "name": "Can you overwater new grass seed?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Standing water and runoff wash seed out of position, and a constantly saturated seedbed invites rot and damping-off disease. Moist is the target, not soaked. Puddles or water moving across the surface mean too much at once." } },
-        { "@type": "Question", "name": "When can I stop watering new grass every day?", "acceptedAnswer": { "@type": "Answer", "text": "Once germination is complete for every grass in your mix, including slow ones like Kentucky bluegrass, start tapering: daily for a week, then every other day, then twice a week. After the first few mows, settle into roughly an inch of water per week including rain." } },
+        { "@type": "Question", "name": "When can I stop watering new grass every day?", "acceptedAnswer": { "@type": "Answer", "text": "Once germination is complete for every grass in your mix, including slow ones like Kentucky bluegrass, and the seedlings are about an inch tall. K-State's taper is every other day for a week, then every third day for a week, then 1 inch every 5 to 7 days." } },
         { "@type": "Question", "name": "What's the best time of day to water grass seed?", "acceptedAnswer": { "@type": "Answer", "text": "Morning. Evaporation is low so more water reaches the soil, and the surface dries during the day. Avoid evening watering, because grass that stays wet overnight is more prone to fungal disease and seedlings are especially vulnerable." } }
       ]
     }
   ]
 }
+</script>
+
+<script type="module">
+  import { buildPlan, productFor, PRODUCTS, amazonUrl, buildIcs, fmt, PHASE1_OTHERS, STRAW_BLANKET_OK, STRAW_PRODUCT } from '/watering-plan.js';
+  var form = document.getElementById('planform');
+  var grassSel = document.getElementById('grass');
+  var dateIn = document.getElementById('sown');
+  var out = document.getElementById('out');
+  var fired = false;
+  var last = null; // { grass, phase_today }
+  var lastPlan = null;
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function isoDay(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  dateIn.value = isoDay(new Date());
+  function track(name, params) {
+    try {
+      if (typeof window.gtag === 'function') window.gtag('event', name, params);
+    } catch (err) { /* analytics must never break the tool */ }
+  }
+  function parseDay(v) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || '');
+    return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
+  }
+  function buyLink(id, phase) {
+    var prod = PRODUCTS[id];
+    return '<a href="' + amazonUrl(prod.asin) + '" target="_blank" rel="noopener sponsored" data-retail="' + id + '" data-cta="' + phase + '">' + prod.text + '&nbsp;&rsaquo;</a>';
+  }
+  function productBlock(phase) {
+    var p = productFor(phase);
+    if (!p) return '';
+    return '<div class="calc-buy"><p>' + p.lead + ' ' + buyLink(p.id, phase) + '</p></div>';
+  }
+  var PHASE_NAMES = {
+    p1: 'Phase 1: keep the top inch moist with light, frequent watering.',
+    p2_week1: 'Phase 2, week 1: every other day, about 1/4 inch, once the seedlings are about an inch tall.',
+    p2_week2: 'Phase 2, week 2: every third day, about 1/2 inch.',
+    p3: 'Phase 3: about 1 inch every 5 to 7 days.'
+  };
+  function render(plan) {
+    var phase = plan.phaseToday;
+    var h = '<h3>Your watering schedule: ' + plan.grass.label + ', sown ' + fmt(plan.seed) + '</h3>';
+    if (phase === 'dormant') {
+      h += '<div class="verdict">That’s a dormant seeding: the seed waits for the soil to warm, so this schedule starts in spring, when the seed starts to sprout.</div>';
+      h += '<p>Read how it works: <a href="/dormant-seeding" data-guide="dormant-seeding">dormant seeding</a>. Then come back and enter the day you see the soil warming as your sowing date.</p>';
+      return h;
+    }
+    if (phase === 'past') {
+      h += '<div class="verdict">You’re past the new-seed schedule. Water like an established lawn: about 1 inch every 5 to 7 days (K-State), rain included.</div>';
+      return h + productBlock('past');
+    }
+    var today = new Date();
+    if (phase === 'future') {
+      h += '<div class="verdict">Your plan starts ' + fmt(plan.seed) + '. Here it is, dated from that day.</div>';
+      h += '<div class="calc-buy"><p>Haven’t bought seed yet? <a class="btn" href="/picker/" data-picker="1">Pick your mix&nbsp;&rarr;</a></p>';
+      h += '<p>Already settled on tall fescue? ' + buyLink('seed', 'future') + '</p></div>';
+    } else {
+      h += '<div class="verdict">Today (' + fmt(today) + ') you’re in ' + PHASE_NAMES[phase] + '</div>';
+      h += productBlock(phase);
+    }
+    h += '<ol>';
+    plan.steps.forEach(function (st) {
+      h += '<li' + (st.id === phase ? ' class="now"' : '') + '><span class="step">' + st.title + '</span><br>' + st.text;
+      if (st.note) h += ' <span class="note">' + st.note + '</span>';
+      if (st.id === 'p1') {
+        h += '<br><span class="others">' + PHASE1_OTHERS + '</span>';
+        h += '<br><span class="note">Can’t water that often? A light straw mulch helps the seedbed hold water (Purdue); keep it light enough to see soil through it (K-State).';
+        if (STRAW_BLANKET_OK) h += ' ' + buyLink('straw', 'p1_mulch');
+        h += '</span>';
+      }
+      h += '</li>';
+    });
+    h += '</ol>';
+    if (plan.firstMow) h += '<p>' + plan.firstMow + '</p>';
+    h += '<p><button type="button" id="icsbtn">Add these dates to my calendar (.ics)</button></p>';
+    h += '<p class="note">The calendar file is made in your browser and has one reminder at each change. The taper dates assume your seedlings are up on time; if they’re slower, start the taper when they’re about an inch tall.</p>';
+    return h;
+  }
+  if (STRAW_BLANKET_OK) PRODUCTS.straw = STRAW_PRODUCT;
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var g = grassSel.value;
+    var d = parseDay(dateIn.value);
+    if (!g) { out.innerHTML = '<p class="note">Choose what you sowed.</p>'; return; }
+    if (!d) { out.innerHTML = '<p class="note">Enter the day you sowed (or will sow).</p>'; return; }
+    var plan = buildPlan(g, d, new Date());
+    if (plan.error) { out.innerHTML = '<p class="note">Check the grass and the date, then try again.</p>'; return; }
+    lastPlan = plan;
+    last = { grass: g, phase_today: plan.phaseToday };
+    out.innerHTML = render(plan);
+    if (!fired) { fired = true; track('watering_plan_check', last); }
+  });
+  // Result clicks. Only the grass option and today's phase are sent, never the date.
+  out.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a,button') : null;
+    if (!a || !last) return;
+    if (a.id === 'icsbtn') {
+      var blob = new Blob([buildIcs(lastPlan, new Date())], { type: 'text/calendar' });
+      var url = URL.createObjectURL(blob);
+      var dl = document.createElement('a');
+      dl.href = url; dl.download = 'grass-seed-watering-schedule.ics';
+      document.body.appendChild(dl); dl.click(); dl.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+      track('watering_calendar_download', last);
+    } else if (a.dataset.retail) {
+      track('watering_retail_click', Object.assign({ product_id: a.dataset.retail, cta: a.dataset.cta }, last));
+    } else if (a.dataset.guide) {
+      track('watering_guide_click', Object.assign({ guide: a.dataset.guide }, last));
+    } else if (a.dataset.picker) {
+      track('watering_guide_click', Object.assign({ guide: 'picker' }, last));
+    }
+  });
 </script>
 
 </body>
