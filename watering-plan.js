@@ -144,7 +144,7 @@ export const PRODUCTS = {
 };
 
 // Q15: a light straw seed blanket as the Phase 1 fallback, never a substitute for
-// watering. Jon chose EZ-Straw (Nov 29, 2026) over the erosion blanket B0D9KT3787,
+// watering. Jon chose EZ-Straw (Nov 29, 2026) over the coconut-blend erosion blanket B0D9KT3787,
 // which contains coconut fiber.
 export const STRAW_BLANKET_OK = true;
 export const STRAW_PRODUCT = { asin: 'B00GRSV3X2', text: 'EZ-Straw seed germination blanket on Amazon' };
