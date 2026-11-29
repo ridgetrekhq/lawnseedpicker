@@ -59,7 +59,7 @@ export function fmt(d) {
 export const PHASE1_LEAD =
   'Iowa State Extension: don’t let the surface dry out. Water lightly, usually about twice a day and up to four times in hot, windy weather, for about the first three weeks.';
 export const PHASE1_OTHERS =
-  'Other extension sources say: Purdue, two to four times daily depending on the weather; K-State, once or twice a day or more; Ohio State, at least four light cycles a day before the leaves come up.';
+  'Other extension sources say: Purdue, two to four times daily depending on the weather; K-State, once or twice a day or more; Ohio State, at least four times during daytime hours before the leaves come up.';
 
 // Builds the schedule for one grass and seeding date, as seen on `today`.
 // Returns { grass, phaseToday, steps[], germ, firstMow, events[] } or { error }.
