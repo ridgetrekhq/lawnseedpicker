@@ -18,6 +18,8 @@ const GROUPS = {
   'Iowa': 'ia',
   'Vermont': 'vt',
   'Massachusetts': 'ma',
+  'Michigan': 'mi',
+  'Virginia': 'va',
 };
 
 const LINKS = {
@@ -30,7 +32,9 @@ const LINKS = {
 // The links follow the verdict:
 //   sow now (NC open; MD Jul-Oct; KY Apr and Jul) -> Miniclover + tall fescue blend
 //   frost seeding now (NC February)               -> Miniclover + hand spreader
-//   window closed or no dates                     -> the frost / dormant seeding guides
+//   season only, no dates (MN, MI, VA)            -> neutral lead + Miniclover + tall fescue blend
+//                                                    (Jon, 11/27/26, option A)
+//   window closed                                  -> the frost / dormant seeding guides
 //   no sourced window for the area                -> the grass seed calculator
 // Every Amazon link uses the checker's own tracking ID, so checker orders can be
 // read apart from the rest of the site. ASINs are the ones already live on the
@@ -62,6 +66,16 @@ export function panelFor(r) {
     return {
       kind: 'buy',
       lead: 'Ready to sow?',
+      items: [
+        { id: 'miniclover', note: '' },
+        { id: 'tf_blend', note: 'Seeding the grass at the same time? ' },
+      ],
+    };
+  }
+  if (r.verdict === 'no_dates') {
+    return {
+      kind: 'buy',
+      lead: 'Your source gives a season, not dates. When your season comes, here’s what to sow:',
       items: [
         { id: 'miniclover', note: '' },
         { id: 'tf_blend', note: 'Seeding the grass at the same time? ' },
@@ -171,6 +185,28 @@ export function cloverWindow(area, now) {
     return r;
   }
 
+  if (group === 'mi') {
+    r.verdict = 'no_dates';
+    r.headline = {
+      label: 'Lawn',
+      text: 'Michigan State University Extension (an Ask Extension answer from an Advanced Master Gardener volunteer): the preferred time to seed micro clover is late summer to early fall, to avoid competition with lawn weeds. It can be seeded in spring if you don’t use crabgrass pre-emergent or broadleaf weed killers on the lawn.',
+    };
+    r.verdictText = 'The source gives seasons, not dates.';
+    r.next = 'How to do it: ' + LINKS.overseed + '.';
+    return r;
+  }
+
+  if (group === 'va') {
+    r.verdict = 'no_dates';
+    r.headline = {
+      label: 'Lawn',
+      text: 'Fairfax County Master Gardeners (one volunteer’s article, northern Virginia): tall fescue and microclover are planted in the fall, as soon as the soil temperature falls below 72°F and the forecast shows no heat wave coming. Written for Fairfax County, in northern Virginia.',
+    };
+    r.verdictText = 'The source gives a season and a soil-temperature trigger, not dates.';
+    r.next = 'How to do it: ' + LINKS.overseed + '.';
+    return r;
+  }
+
   if (group === 'mn') {
     r.verdict = 'no_dates';
     r.headline = {
@@ -190,6 +226,10 @@ export function cloverWindow(area, now) {
   r.verdictText = NO_WINDOW;
 
   if (group === 'ia') {
+    r.secondary.push({
+      label: 'Bee lawn',
+      text: 'Iowa State University Extension: for bee lawns, dormant sowing in late fall (late November, early December) or spring (late April, early May) is best. Its bee lawn plant list includes micro clover.',
+    });
     r.secondary.push({
       label: 'Farm cover crop',
       text: 'The USDA and Iowa State white clover cover crop sheet lists fall seeding from early August to early September and spring seeding from early April to mid-May, with a minimum germination soil temperature of 42°F. It was written for farm cover crops, not lawns.',
