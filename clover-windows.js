@@ -23,6 +23,8 @@ const GROUPS = {
   'Illinois (north)': 'il',
   'Illinois (central & south)': 'il',
   'Oklahoma': 'ok',
+  'New Hampshire': 'nh',
+  'Oregon': 'or',
 };
 
 const LINKS = {
@@ -37,7 +39,8 @@ const LINKS = {
 //   frost seeding now (NC February)               -> Miniclover + hand spreader
 //   sow now (OK mid-Sep-Oct and mid-Feb-early Apr; IL early spring-late summer)
 //                                                 -> Miniclover + tall fescue blend (dataset v3, Dec 2026)
-//   season only, no dates (MN, MI, VA, IA)        -> neutral lead + Miniclover + tall fescue blend
+//   sow now (NH mid-Aug to early Sep)            -> Miniclover + tall fescue blend (dataset v4, Dec 2026)
+//   season only, no dates (MN, MI, VA, IA, OR; NH early spring)        -> neutral lead + Miniclover + tall fescue blend
 //                                                    (Jon, 11/27/26, option A)
 //   window closed                                  -> the frost / dormant seeding guides
 //   no sourced window for the area                -> the grass seed calculator
@@ -149,7 +152,7 @@ export function cloverWindow(area, now) {
   if (group === 'nc') {
     r.headline = {
       label: 'Lawn',
-      text: 'NC State Extension: in the Piedmont, white clover is best sown in early fall, September 15 to October 15. It calls spring too late. Written for the Piedmont; the mountains and coast may differ.',
+      text: 'NC State Extension: in the Piedmont, white clover is best sown in early fall, September 15 to October 15. It calls spring too late. Written for the Piedmont; for the mountains and the coastal plain, see the notes below.',
     };
     if (x >= 915 && x <= 1015) {
       r.verdict = 'open';
@@ -169,6 +172,14 @@ export function cloverWindow(area, now) {
       r.next = 'Plan ahead: ' + LINKS.overseed + '.';
     }
     r.secondary.push({ label: 'Lawn', text: 'Same source: frost seeding white clover in February is possible, but fall is still best.' });
+    r.secondary.push({
+      label: 'Pasture guidance (by region)',
+      text: 'NC State Extension’s forage planting guide gives white clover dates by region. Piedmont and Coastal Plain: best September 15 to October 15, possible February 20 to March 20. Mountains above 2,500 feet: best in September, possible in August. Frost seeding everywhere: best February 1 to 15. Written for pastures, not lawns.',
+    });
+    r.secondary.push({
+      label: 'Christmas tree ground cover (mountains)',
+      text: 'NC State Extension’s protocol for white clover under Fraser fir Christmas trees gives these windows for the NC mountains: fall August 15 to September 15, spring March 1 to April 15, and frost sowing January 1 to February 28. Written for ground cover in tree plantings, not lawns.',
+    });
     return r;
   }
 
@@ -259,6 +270,46 @@ export function cloverWindow(area, now) {
       r.verdictText = 'Not a sowing time. The fall window, which the source calls best, opens mid-September.';
       r.next = 'Plan ahead: ' + LINKS.overseed + '.';
     }
+    return r;
+  }
+
+  if (group === 'nh') {
+    r.headline = {
+      label: 'Lawn',
+      text: 'UNH Extension Infoline (an Ask Extension answer from a Master Gardener volunteer, April 2026): the best time to plant in New Hampshire is late summer, mid-August to early September, or early spring. It says fall planting lets the clover root before the first frost without competing with heavy spring weed growth.',
+    };
+    if (x >= 815 && m === 8) {
+      r.verdict = 'open';
+      r.verdictText = 'Open now. You’re inside the late-summer window, mid-August to early September.';
+      r.next = 'Ready to go: ' + LINKS.overseed + '.';
+    } else if (m === 9 && x <= 910) {
+      r.verdict = 'in_season';
+      r.verdictText = 'At the end of the late-summer window. The source says it runs to early September and prints no exact last day; the checker counts September 1 to 10 as early September.';
+      r.next = 'Ready to go: ' + LINKS.overseed + '. If you miss it, early spring is the other option.';
+    } else if (m >= 3 && m <= 5) {
+      r.verdict = 'no_dates';
+      r.verdictText = 'Early spring is the source’s other option, and it gives no dates for it. Late summer is the window it explains.';
+      r.next = 'How to do it: ' + LINKS.overseed + '.';
+    } else if (m >= 9 || m <= 2) {
+      r.verdict = 'past';
+      r.verdictText = 'Past the late-summer window for this year.';
+      r.next = 'Next: early spring, or the mid-August window. Over winter, read about ' + LINKS.frost + ' and ' + LINKS.dormant + ' (neither is written for New Hampshire lawns).';
+    } else {
+      r.verdict = 'not_yet';
+      r.verdictText = 'Not yet. The late-summer window opens in mid-August.';
+      r.next = 'Plan ahead: ' + LINKS.overseed + '.';
+    }
+    return r;
+  }
+
+  if (group === 'or') {
+    r.verdict = 'no_dates';
+    r.headline = {
+      label: 'Lawn',
+      text: 'An Ask Extension expert answer (Polk County, Oregon, September 2025): autumn is the ideal time to plant clover, once temperatures moderate and there is an opportunity for rain. It was asked from Polk County, west of the Cascades; the high desert east of the Cascades is colder and may differ.',
+    };
+    r.verdictText = 'The source gives a season and weather cues, not dates.';
+    r.next = 'How to do it: ' + LINKS.overseed + '.';
     return r;
   }
 
