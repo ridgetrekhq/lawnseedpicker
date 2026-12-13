@@ -20,6 +20,9 @@ const GROUPS = {
   'Massachusetts': 'ma',
   'Michigan': 'mi',
   'Virginia': 'va',
+  'Illinois (north)': 'il',
+  'Illinois (central & south)': 'il',
+  'Oklahoma': 'ok',
 };
 
 const LINKS = {
@@ -32,7 +35,9 @@ const LINKS = {
 // The links follow the verdict:
 //   sow now (NC open; MD Jul-Oct; KY Apr and Jul) -> Miniclover + tall fescue blend
 //   frost seeding now (NC February)               -> Miniclover + hand spreader
-//   season only, no dates (MN, MI, VA)            -> neutral lead + Miniclover + tall fescue blend
+//   sow now (OK mid-Sep-Oct and mid-Feb-early Apr; IL early spring-late summer)
+//                                                 -> Miniclover + tall fescue blend (dataset v3, Dec 2026)
+//   season only, no dates (MN, MI, VA, IA)        -> neutral lead + Miniclover + tall fescue blend
 //                                                    (Jon, 11/27/26, option A)
 //   window closed                                  -> the frost / dormant seeding guides
 //   no sourced window for the area                -> the grass seed calculator
@@ -207,6 +212,75 @@ export function cloverWindow(area, now) {
     return r;
   }
 
+  if (group === 'il') {
+    r.headline = {
+      label: 'Lawn',
+      text: 'University of Illinois Extension: to establish microclover in a lawn, plan to plant between early spring and late summer. It adds that microclover does not tolerate high heat and drought and does not do well in shade.',
+    };
+    if (m >= 3 && m <= 8) {
+      r.verdict = 'in_season';
+      r.verdictText = 'You’re inside Illinois Extension’s early spring to late summer span. The source gives no exact dates.';
+      r.next = 'Ready to go: ' + LINKS.overseed + '.';
+    } else if (m >= 9 && m <= 11) {
+      r.verdict = 'past';
+      r.verdictText = 'Past Illinois Extension’s span, which ends in late summer. The source gives no exact end date.';
+      r.next = 'Next: early spring. Over winter, read about ' + LINKS.dormant + ' (not written for Illinois lawns).';
+    } else {
+      r.verdict = 'not_yet';
+      r.verdictText = 'Not yet. Illinois Extension’s span opens in early spring.';
+      r.next = 'Plan ahead: ' + LINKS.overseed + '.';
+    }
+    return r;
+  }
+
+  if (group === 'ok') {
+    r.headline = {
+      label: 'Lawn',
+      text: 'Tulsa Master Gardeners (an undated newsletter article from a volunteer program): in Oklahoma, plant white clover from mid-September through October, or from mid-February through early April, just as you would fescue. It says fall planting offers the best results.',
+    };
+    if (x >= 915 && m <= 10) {
+      r.verdict = 'open';
+      r.verdictText = 'Open now. You’re inside the fall window, mid-September through October, which the source calls the best time.';
+      r.next = 'Ready to go: ' + LINKS.overseed + '.';
+    } else if ((m === 2 && x >= 215) || m === 3) {
+      r.verdict = 'open';
+      r.verdictText = 'Open now. You’re inside the spring window, mid-February through early April. The source says fall gives better results.';
+      r.next = 'Ready to go: ' + LINKS.overseed + '.';
+    } else if (m === 4) {
+      r.verdict = 'in_season';
+      r.verdictText = 'At the end of the spring window. The source says it runs through early April and prints no exact last day, so early April still counts and later in April doesn’t.';
+      r.next = 'Ready to go: ' + LINKS.overseed + '. If you miss it, the fall window opens mid-September.';
+    } else if (m >= 11 || m === 1 || m === 2) {
+      r.verdict = 'past';
+      r.verdictText = 'Past the fall window for this year.';
+      r.next = 'Next: the spring window opens mid-February; the fall window (best) opens mid-September.';
+    } else {
+      r.verdict = 'not_yet';
+      r.verdictText = 'Not a sowing time. The fall window, which the source calls best, opens mid-September.';
+      r.next = 'Plan ahead: ' + LINKS.overseed + '.';
+    }
+    return r;
+  }
+
+  if (group === 'ia') {
+    r.verdict = 'no_dates';
+    r.headline = {
+      label: 'Lawn',
+      text: 'Iowa State University Extension (its alternative lawns guide to Dutch white clover): plant in the spring after it starts warming up, or in late summer, a couple of months before the first frost.',
+    };
+    r.verdictText = 'The source gives seasons, not dates.';
+    r.next = 'How to do it: ' + LINKS.overseed + '.';
+    r.secondary.push({
+      label: 'Bee lawn',
+      text: 'Iowa State University Extension: for bee lawns, dormant sowing in late fall (late November, early December) or spring (late April, early May) is best. Its bee lawn plant list includes micro clover.',
+    });
+    r.secondary.push({
+      label: 'Farm cover crop',
+      text: 'The USDA and Iowa State white clover cover crop sheet lists fall seeding from early August to early September and spring seeding from early April to mid-May, with a minimum germination soil temperature of 42°F. It was written for farm cover crops, not lawns.',
+    });
+    return r;
+  }
+
   if (group === 'mn') {
     r.verdict = 'no_dates';
     r.headline = {
@@ -225,16 +299,7 @@ export function cloverWindow(area, now) {
   r.headline = null;
   r.verdictText = NO_WINDOW;
 
-  if (group === 'ia') {
-    r.secondary.push({
-      label: 'Bee lawn',
-      text: 'Iowa State University Extension: for bee lawns, dormant sowing in late fall (late November, early December) or spring (late April, early May) is best. Its bee lawn plant list includes micro clover.',
-    });
-    r.secondary.push({
-      label: 'Farm cover crop',
-      text: 'The USDA and Iowa State white clover cover crop sheet lists fall seeding from early August to early September and spring seeding from early April to mid-May, with a minimum germination soil temperature of 42°F. It was written for farm cover crops, not lawns.',
-    });
-  } else if (group === 'vt') {
+  if (group === 'vt') {
     r.secondary.push({
       label: 'Pasture guidance',
       text: 'University of Vermont Extension gives no date for frost seeding: it needs soil that freezes and thaws, a thin stand, and not sandy soil. Written for pastures; see ' + LINKS.frost + '.',
