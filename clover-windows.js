@@ -23,6 +23,8 @@ const GROUPS = {
   'Illinois (north)': 'il',
   'Illinois (central & south)': 'il',
   'Oklahoma': 'ok',
+  'Arkansas (south)': 'ar',
+  'Arkansas (central & north)': 'ar',
   'New Hampshire': 'nh',
   'Oregon': 'or',
 };
@@ -40,6 +42,7 @@ const LINKS = {
 //   sow now (OK mid-Sep-Oct and mid-Feb-early Apr; IL early spring-late summer)
 //                                                 -> Miniclover + tall fescue blend (dataset v3, Dec 2026)
 //   sow now (NH mid-Aug to early Sep)            -> Miniclover + tall fescue blend (dataset v4, Dec 2026)
+//   sow now (AR March to very early April)       -> Miniclover + tall fescue blend (dataset v5, 2027)
 //   season only, no dates (MN, MI, VA, IA, OR; NH early spring)        -> neutral lead + Miniclover + tall fescue blend
 //                                                    (Jon, 11/27/26, option A)
 //   window closed                                  -> the frost / dormant seeding guides
@@ -270,6 +273,35 @@ export function cloverWindow(area, now) {
       r.verdictText = 'Not a sowing time. The fall window, which the source calls best, opens mid-September.';
       r.next = 'Plan ahead: ' + LINKS.overseed + '.';
     }
+    return r;
+  }
+
+  if (group === 'ar') {
+    r.headline = {
+      label: 'Lawn',
+      text: 'University of Arkansas Cooperative Extension (an “In the Garden” answer to a reader asking whether clover can be grown in Arkansas as a lawn, July 2016): the time period would be March to very early April. It advises scalping the lawn first, then broadcasting white clover seed. It gives no fall window for lawns.',
+    };
+    if (m === 3) {
+      r.verdict = 'open';
+      r.verdictText = 'Open now. You’re inside the source’s window, March to very early April.';
+      r.next = 'Ready to go: ' + LINKS.overseed + '.';
+    } else if (m === 4 && x <= 407) {
+      r.verdict = 'in_season';
+      r.verdictText = 'At the end of the window. The source says “very early April” and prints no exact last day; the checker counts April 1 to 7, which is our reading.';
+      r.next = 'Ready to go: ' + LINKS.overseed + '.';
+    } else if (m <= 2) {
+      r.verdict = 'not_yet';
+      r.verdictText = 'Not yet. The source’s window opens in March.';
+      r.next = 'Plan ahead: ' + LINKS.overseed + '.';
+    } else {
+      r.verdict = 'past';
+      r.verdictText = 'Past this year’s window. The lawn source gives spring only, March to very early April.';
+      r.next = 'Next: March. Arkansas’s pasture guidance gives a fall option; see the note below.';
+    }
+    r.secondary.push({
+      label: 'Pasture guidance',
+      text: 'University of Arkansas Cooperative Extension’s forage clover guide (FSA3137, revised 2025) says clovers should be planted between September 1 and November 1 into a prepared seedbed, or between October 15 and November 15 when seeded into existing sod. It was written for pastures, not lawns.',
+    });
     return r;
   }
 
