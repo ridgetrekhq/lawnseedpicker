@@ -1,0 +1,33 @@
+name: Site check
+
+# Checks the guide pages against each other, using only the files in this repo:
+# FAQ text vs its JSON-LD, byline / dateModified / sitemap dates, canonicals,
+# internal links and anchors (including links the tool scripts build), and that
+# every tool page has at least one page linking to it.
+# Runs on each pull request, on each push to main, and on the 1st of each month.
+# A failed run shows a red X on the pull request; GitHub emails you when a
+# scheduled run fails.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 13 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Test the checker
+        run: node --test scripts/check-site.test.mjs
+      - name: Check the site
+        run: node scripts/check-site.mjs --verbose
