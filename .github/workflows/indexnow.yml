@@ -1,0 +1,31 @@
+name: IndexNow
+
+# After each push to main, tells Bing (and other IndexNow search engines) which
+# sitemap pages changed, so they recrawl without a manual URL submission.
+# Plain script, no AI. It waits for Cloudflare Pages to finish deploying first.
+# A failed run shows a red X on the commit; GitHub emails you.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  indexnow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Test the script
+        run: node --test scripts/indexnow.test.mjs
+      - name: Wait for the Cloudflare deploy
+        run: sleep 150
+      - name: Submit changed pages
+        run: node scripts/indexnow.mjs "${{ github.event.before || 'HEAD~1' }}" "${{ github.sha }}"
