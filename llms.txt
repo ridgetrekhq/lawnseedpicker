@@ -1,6 +1,6 @@
 # LawnSeedPicker
 
-> Research-backed answers on clover and low-input lawns for US homeowners, plus free lawn seed tools. Every figure names its source: university extension, USDA or published research, with seed sellers' figures labeled as theirs. Where sources disagree, the pages say so. No signup; ZIP codes stay in the visitor's browser.
+> Research-backed answers on clover and low-input lawns for US homeowners, plus free lawn seed tools. Figures come from university extension, USDA or published research, with seed sellers' figures labeled as theirs. Where sources disagree, the pages say so. No signup; ZIP codes stay in the visitor's browser.
 
 LawnSeedPicker answers the question "what grass seed should I plant?" with one tailored recommendation instead of generic lists. It covers cool-season and warm-season species, grass-plus-microclover blends, and low-water and high-traffic yards.
 
