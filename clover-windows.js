@@ -413,7 +413,7 @@ export function reminderFor(r, now) {
 }
 
 export function reminderNote(rem) {
-  return rem.basis + (rem.own ? ' It prints no exact start day, so the reminder date is ours.' : '');
+  return rem.basis + (rem.own ? ' The source prints no exact start day, so the reminder date is ours.' : '');
 }
 
 function icsDay(d) {
