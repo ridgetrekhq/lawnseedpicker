@@ -1,0 +1,50 @@
+// Tests for the clover checker's calendar reminder. Run: node --test scripts/clover-reminder.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { cloverWindow, reminderFor, reminderNote, buildReminderIcs } from '../clover-windows.js';
+
+const day = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const rem = (area, on) => reminderFor(cloverWindow(area, day(on)), day(on));
+
+test('next window date by area', () => {
+  const cases = [
+    ['North Carolina', '2026-12-22', '2027-09-15'], ['North Carolina', '2027-09-14', '2027-09-15'],
+    ['North Carolina', '2027-10-16', '2028-09-15'], ['North Carolina', '2027-02-10', '2027-09-15'],
+    ['Oklahoma', '2026-12-22', '2027-02-15'], ['Oklahoma', '2027-05-10', '2027-09-15'],
+    ['New Hampshire', '2027-04-01', '2027-08-15'], ['Kentucky', '2026-12-22', '2027-07-01'],
+    ['Maryland', '2026-12-22', '2027-08-15'], ['Michigan', '2027-11-01', '2028-08-15'],
+    ['Illinois (north)', '2027-09-10', '2028-03-01'],
+  ];
+  for (const [area, on, want] of cases) assert.equal(iso(rem(area, on).date), want, area + ' ' + on);
+});
+
+test('no reminder while the window is open, or where the source gives nothing to date', () => {
+  for (const [area, on] of [['North Carolina', '2027-09-20'], ['Oklahoma', '2027-03-05'], ['New Hampshire', '2027-09-05'],
+    ['Maryland', '2027-08-01'], ['Michigan', '2027-09-01'], ['Kentucky', '2027-07-04'], ['Illinois (north)', '2027-05-01'],
+    ['Virginia', '2027-01-05'], ['Oregon', '2027-01-05'], ['Iowa', '2027-01-05'], ['Minnesota', '2027-01-05'],
+    ['Vermont', '2027-01-05'], ['Massachusetts', '2027-01-05'], ['Texas', '2027-01-05']]) {
+    assert.equal(rem(area, on), null, area + ' ' + on);
+  }
+});
+
+test('the week-before event is dropped when it has passed', () => {
+  assert.equal(rem('North Carolina', '2027-09-01').events.length, 2);
+  assert.equal(rem('North Carolina', '2027-09-10').events.length, 1);
+});
+
+test('a day we picked is labelled as ours; a printed date is not', () => {
+  assert.match(reminderNote(rem('Maryland', '2026-12-22')), /reminder date is ours/);
+  assert.doesNotMatch(reminderNote(rem('North Carolina', '2026-12-22')), /ours/);
+});
+
+test('calendar file is well formed', () => {
+  const ics = buildReminderIcs(rem('Oklahoma', '2026-12-22'), new Date(Date.UTC(2026, 11, 23, 2, 0, 0)));
+  assert.equal((ics.match(/BEGIN:VEVENT/g) || []).length, 2);
+  assert.match(ics, /DTSTART;VALUE=DATE:20270208\r\nDTEND;VALUE=DATE:20270209/);
+  assert.match(ics, /DTSTAMP:20261223T020000Z/);
+  for (const line of ics.split('\r\n')) assert.ok(Buffer.byteLength(line) <= 75, line);
+  const flat = ics.replace(/\r\n /g, '');
+  assert.match(flat, /mid-February through early April\\, and say/);
+  assert.doesNotMatch(flat, /amazon|zip=/i);
+});
