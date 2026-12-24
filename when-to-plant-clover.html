@@ -51,6 +51,8 @@
   .calc-out .lbl{display:inline-block; font-size:.75rem; text-transform:uppercase; letter-spacing:.06em; color:var(--moss); border:1px solid var(--line); border-radius:4px; padding:1px 6px; margin-right:6px}
   .calc-out .sec{border-top:1px dashed var(--line); margin-top:12px; padding-top:10px; font-size:.93rem}
   .calc-out .note{color:#5e6b60; font-size:.88rem}
+  .calc-remind{margin:14px 0}
+  .calc-remind a.btn{color:#fff; font:inherit; font-weight:700; padding:10px 16px; border-radius:8px; background:var(--moss); margin:0}
   .calc-buy{margin-top:14px; font-size:.97rem}
   .calc-buy a{color:var(--moss); font-weight:700}
   .calc-buy p{margin:0 0 .4em; font-weight:700; color:var(--ink)}
@@ -108,7 +110,7 @@
     </div>
 
     <h2>How the checker works</h2>
-    <p>Your ZIP code is matched to a state or part of a state, using the same lookup as our <a href="/picker/">grass seed calculator</a>. Each area then gets the one source that speaks to it, quoted as written. Where that source gives dates, the checker compares them with today's date; where it gives a season or a month, the checker says so instead of making up dates. Where no extension source publishes a clover window for lawns in your area, the checker tells you that plainly.</p>
+    <p>Your ZIP code is matched to a state or part of a state, using the same lookup as our <a href="/picker/">grass seed calculator</a>. Each area then gets the one source that speaks to it, quoted as written. Where that source gives dates, the checker compares them with today's date; where it gives a season or a month, the checker says so instead of making up dates. A calendar reminder needs a day, so where the source prints none we pick one and tell you it’s ours. Where no extension source publishes a clover window for lawns in your area, the checker tells you that plainly.</p>
     <p>Some sources were written for farm pastures, cover crops or bee lawns rather than ordinary lawns. The checker shows those as labelled extra notes, never as your main answer.</p>
 
     <h2>Why the advice differs by region</h2>
@@ -353,13 +355,14 @@
 
 <script type="module">
   import { resolveZip } from '/picker/src/engine/zip.js';
-  import { cloverWindow, panelFor, PRODUCTS, amazonUrl } from '/clover-windows.js';
+  import { cloverWindow, panelFor, PRODUCTS, amazonUrl, reminderFor, reminderNote, buildReminderIcs, googleCalendarUrl, reminderFile } from '/clover-windows.js';
 
   var form = document.getElementById('zipform');
   var input = document.getElementById('zip');
   var out = document.getElementById('out');
   var fired = false;
   var last = null;
+  var lastReminder = null;
 
   function track(name, params) {
     try {
@@ -389,6 +392,21 @@
     return h + '</div>';
   }
 
+  function renderReminder(rem) {
+    if (!rem) return '';
+    var day = rem.date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    var early = rem.events.length > 1;
+    var file = reminderFile(rem);
+    var apple = file
+      ? '<a class="btn" href="' + file + '" data-calendar="ics">Apple or Outlook</a>'
+      : '<button type="button" id="remindbtn">Apple or Outlook</button>';
+    return '<div class="calc-remind"><p><strong>Remind me when it’s time: ' + day + '</strong></p>' +
+      '<p class="row"><a class="btn" href="' + googleCalendarUrl(rem).replace(/&/g, '&amp;') + '" target="_blank" rel="noopener" data-calendar="google">Google Calendar</a>' +
+      apple + '</p>' +
+      '<p class="note">' + reminderNote(rem) + (early ? ' Google adds one entry a week before; the Apple and Outlook file has a second on the day.' : '') +
+      ' If a file downloads instead, open it to add it. No email needed.</p></div>';
+  }
+
   function render(r) {
     var h = '';
     h += '<h3>' + r.title + '</h3>';
@@ -396,6 +414,8 @@
     if (r.headline) h += '<p><span class="lbl">' + r.headline.label + '</span>' + r.headline.text + '</p>';
     if (r.verdictText) h += '<div class="verdict">' + r.verdictText + '</div>';
     if (r.next) h += '<p>' + r.next + '</p>';
+    lastReminder = reminderFor(r, new Date());
+    h += renderReminder(lastReminder);
     (r.secondary || []).forEach(function (s) {
       h += '<div class="sec"><span class="lbl">' + s.label + '</span>' + s.text + '</div>';
     });
@@ -427,10 +447,21 @@
   // Result-panel clicks. The panel is rebuilt on every check, so listen on the
   // container. The ZIP is never sent; only the coarse area group and verdict.
   out.addEventListener('click', function (e) {
-    var a = e.target.closest ? e.target.closest('a') : null;
+    var a = e.target.closest ? e.target.closest('a,button') : null;
     if (!a || !last) return;
     var base = { area_group: last.group, verdict: last.verdict };
-    if (a.dataset.retail) {
+    if (a.id === 'remindbtn') {
+      if (!lastReminder) return;
+      var blob = new Blob([buildReminderIcs(lastReminder, new Date())], { type: 'text/calendar' });
+      var url = URL.createObjectURL(blob);
+      var dl = document.createElement('a');
+      dl.href = url; dl.download = 'clover-sowing-reminder.ics';
+      document.body.appendChild(dl); dl.click(); dl.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+      track('checker_calendar_download', Object.assign({ cta: 'ics' }, base));
+    } else if (a.dataset.calendar) {
+      track('checker_calendar_download', Object.assign({ cta: a.dataset.calendar }, base));
+    } else if (a.dataset.retail) {
       track('checker_retail_click', Object.assign({ product_id: a.dataset.retail }, base));
     } else if (a.dataset.guide) {
       track('checker_guide_click', Object.assign({ guide: a.dataset.guide }, base));

@@ -364,3 +364,131 @@ export function cloverWindow(area, now) {
   r.next = 'Fallbacks to read about: ' + LINKS.frost + ' (thin lawns, freezing soil) and ' + LINKS.dormant + '.';
   return r;
 }
+
+// ---------------------------------------------------------------------------
+// "Remind me" calendar file (.ics), built in the browser.
+// Offered only where the source prints a date, a month or a season the checker can
+// put on a calendar, and only while that window is closed. `own: true` marks a day
+// we picked inside a season the source names without dates; the text says so.
+// No reminder for areas whose source ties sowing to weather or soil temperature
+// (VA, OR), points to several seasons (IA, MN), or has no lawn window (VT, MA, rest).
+// The `ar` entry does nothing until Arkansas is in GROUPS.
+const REMINDERS = {
+  nc: [{ m: 9, d: 15, basis: 'NC State Extension’s best window for the Piedmont is September 15 to October 15.' }],
+  ok: [
+    { m: 2, d: 15, own: true, basis: 'Tulsa Master Gardeners give a spring window of mid-February through early April, and say fall gives better results.' },
+    { m: 9, d: 15, own: true, basis: 'Tulsa Master Gardeners give a fall window of mid-September through October, and call it the best time.' },
+  ],
+  nh: [{ m: 8, d: 15, own: true, basis: 'A UNH Extension Infoline answer gives late summer, mid-August to early September.' }],
+  ky: [{ m: 7, d: 1, own: true, basis: 'In a University of Kentucky study, the July planting gave the most clover. That is a research planting date, not a published window.' }],
+  md_de_dc: [{ m: 8, d: 15, own: true, basis: 'University of Maryland Extension’s preferred time is late summer to early fall.' }],
+  mi: [{ m: 8, d: 15, own: true, lastMonth: 10, basis: 'A Michigan State University Extension answer gives late summer to early fall as the preferred time.' }],
+  il: [{ m: 3, d: 1, own: true, basis: 'University of Illinois Extension says to plant between early spring and late summer.' }],
+  ar: [{ m: 3, d: 1, own: true, basis: 'A University of Arkansas Cooperative Extension answer gives March to very early April.' }],
+};
+
+const CHECKER_PAGE = 'https://lawnseedpicker.com/when-to-plant-clover';
+
+export function reminderFor(r, now) {
+  const list = REMINDERS[r.group];
+  if (!list || SOW_NOW.indexOf(r.verdict) !== -1) return null;
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  let best = null;
+  for (const w of list) {
+    const thisYear = new Date(today.getFullYear(), w.m - 1, w.d);
+    // A season-only area has no "open" verdict, so stay quiet while its season runs.
+    if (w.lastMonth && today >= thisYear && today.getMonth() + 1 <= w.lastMonth) return null;
+    const date = thisYear > today ? thisYear : new Date(today.getFullYear() + 1, w.m - 1, w.d);
+    if (!best || date < best.date) best = { group: r.group, date, own: !!w.own, basis: w.basis };
+  }
+  const week = new Date(best.date.getFullYear(), best.date.getMonth(), best.date.getDate() - 7);
+  best.events = [];
+  if (week > today) {
+    best.events.push({ id: 'week-before', date: week, title: 'Clover: about a week until sowing time',
+      body: 'Time to get seed and check the lawn.' });
+  }
+  best.events.push({ id: 'start', date: best.date, title: 'Clover: sowing time starts about now',
+    body: 'Check your window again before you sow.' });
+  return best;
+}
+
+export function reminderNote(rem) {
+  return rem.basis + (rem.own ? ' The source prints no exact start day, so the reminder date is ours.' : '');
+}
+
+function icsDay(d) {
+  return '' + d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+}
+
+function icsText(s) {
+  return s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+}
+
+// One-tap alternative to the file: a prefilled Google Calendar event, saved by the
+// visitor. A link holds one event, so it uses the earlier day (a week before, if
+// that's still ahead) and names the sowing day in the title.
+export function googleCalendarUrl(rem) {
+  const e = rem.events[0];
+  const end = new Date(e.date.getFullYear(), e.date.getMonth(), e.date.getDate() + 1);
+  const day = rem.date.toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+  const page = CHECKER_PAGE + '?utm_source=calendar&utm_content=clover-google#checker';
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE' +
+    '&text=' + encodeURIComponent('Clover: sowing time starts about ' + day) +
+    '&dates=' + icsDay(e.date) + '/' + icsDay(end) +
+    '&details=' + encodeURIComponent('Time to get seed and check the lawn.\n' + reminderNote(rem) + '\nCheck your ZIP: ' + page);
+}
+
+// iPhones open the "add to calendar" screen only when the file has a real address
+// (Jon's phone test, Dec 23, 2026); a file made in the browser just downloads. So the
+// files are pre-built in /calendar/ by scripts/build-clover-calendar.mjs. After
+// changing REMINDERS or the wording, or to add a year, re-run that script.
+export const REMINDER_YEARS = [2027, 2028, 2029];
+
+export function reminderFile(rem) {
+  if (REMINDER_YEARS.indexOf(rem.date.getFullYear()) === -1) return null; // page falls back to a download
+  return '/calendar/clover-' + rem.group.replace(/_/g, '-') + '-' + icsDay(rem.date) + (rem.events.length === 1 ? '-day' : '') + '.ics';
+}
+
+// Every reminder that needs a file: one seen from a month ahead (both entries), and
+// one seen the day before (-day), so the last week doesn't add an entry in the past.
+export function allReminders() {
+  const all = [];
+  Object.keys(REMINDERS).forEach(function (group) {
+    REMINDERS[group].forEach(function (w) {
+      REMINDER_YEARS.forEach(function (y) {
+        [30, 1].forEach(function (ahead) {
+          all.push(reminderFor({ group: group, verdict: 'not_yet' }, new Date(y, w.m - 1, w.d - ahead)));
+        });
+      });
+    });
+  });
+  return all;
+}
+
+// Calendar lines may not run past 75 bytes; 60 characters leaves room for curly quotes.
+function icsFold(line) {
+  return (line.match(/.{1,60}/gu) || ['']).join('\r\n ');
+}
+
+export function buildReminderIcs(rem, stamp) {
+  const dtstamp = stamp.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//LawnSeedPicker//Clover window reminder//EN', 'CALSCALE:GREGORIAN'];
+  rem.events.forEach(function (e) {
+    const url = CHECKER_PAGE + '?utm_source=calendar&utm_content=clover-' + e.id + '#checker';
+    const end = new Date(e.date.getFullYear(), e.date.getMonth(), e.date.getDate() + 1);
+    lines.push(
+      'BEGIN:VEVENT',
+      'UID:clover-' + rem.group + '-' + icsDay(rem.date) + '-' + e.id + '@lawnseedpicker.com',
+      'DTSTAMP:' + dtstamp,
+      'DTSTART;VALUE=DATE:' + icsDay(e.date),
+      'DTEND;VALUE=DATE:' + icsDay(end),
+      'SUMMARY:' + icsText(e.title),
+      'DESCRIPTION:' + icsText(e.body + '\n' + reminderNote(rem) + '\nCheck your ZIP: ' + url),
+      'URL:' + url,
+      'TRANSP:TRANSPARENT',
+      'END:VEVENT'
+    );
+  });
+  lines.push('END:VCALENDAR');
+  return lines.map(icsFold).join('\r\n') + '\r\n';
+}
