@@ -438,6 +438,30 @@ export function googleCalendarUrl(rem) {
     '&details=' + encodeURIComponent('Time to get seed and check the lawn.\n' + reminderNote(rem) + '\nCheck your ZIP: ' + page);
 }
 
+// iPhones open the "add to calendar" screen only when the file has a real address
+// (Jon's phone test, Dec 23, 2026); a file made in the browser just downloads. So the
+// files are pre-built in /calendar/ by scripts/build-clover-calendar.mjs. After
+// changing REMINDERS or the wording, or to add a year, re-run that script.
+export const REMINDER_YEARS = [2027, 2028, 2029];
+
+export function reminderFile(rem) {
+  if (REMINDER_YEARS.indexOf(rem.date.getFullYear()) === -1) return null; // page falls back to a download
+  return '/calendar/clover-' + rem.group.replace(/_/g, '-') + '-' + icsDay(rem.date) + '.ics';
+}
+
+// Every reminder that needs a file, seen from a month ahead so both entries are in it.
+export function allReminders() {
+  const all = [];
+  Object.keys(REMINDERS).forEach(function (group) {
+    REMINDERS[group].forEach(function (w) {
+      REMINDER_YEARS.forEach(function (y) {
+        all.push(reminderFor({ group: group, verdict: 'not_yet' }, new Date(y, w.m - 1, w.d - 30)));
+      });
+    });
+  });
+  return all;
+}
+
 // Calendar lines may not run past 75 bytes; 60 characters leaves room for curly quotes.
 function icsFold(line) {
   return (line.match(/.{1,60}/gu) || ['']).join('\r\n ');

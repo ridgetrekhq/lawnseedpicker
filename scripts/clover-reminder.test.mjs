@@ -1,7 +1,9 @@
 // Tests for the clover checker's calendar reminder. Run: node --test scripts/clover-reminder.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cloverWindow, reminderFor, reminderNote, buildReminderIcs, googleCalendarUrl } from '../clover-windows.js';
+import fs from 'node:fs';
+import { cloverWindow, reminderFor, reminderNote, buildReminderIcs, googleCalendarUrl, reminderFile, allReminders } from '../clover-windows.js';
+import { STAMP } from './build-clover-calendar.mjs';
 
 const day = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -56,4 +58,21 @@ test('calendar file is well formed', () => {
   const flat = ics.replace(/\r\n /g, '');
   assert.match(flat, /mid-February through early April\\, and say/);
   assert.doesNotMatch(flat, /amazon|zip=/i);
+});
+
+test('every reminder has an up-to-date file in /calendar/, and no strays', () => {
+  const dir = new URL('../calendar/', import.meta.url);
+  const all = allReminders();
+  for (const r of all) {
+    assert.equal(r.events.length, 2);
+    assert.equal(fs.readFileSync(new URL('..' + reminderFile(r), import.meta.url), 'utf8'), buildReminderIcs(r, STAMP), reminderFile(r));
+  }
+  assert.equal(fs.readdirSync(dir).length, all.length);
+});
+
+test('the checker links to a file that exists, and falls back after the last year', () => {
+  for (const [area, on] of [['Maryland', '2026-12-23'], ['Oklahoma', '2027-05-10'], ['Kentucky', '2027-08-01'], ['Illinois (north)', '2028-10-01']]) {
+    assert.ok(fs.existsSync(new URL('..' + reminderFile(rem(area, on)), import.meta.url)), area + ' ' + on);
+  }
+  assert.equal(reminderFile(rem('Maryland', '2029-12-01')), null);
 });

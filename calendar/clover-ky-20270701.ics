@@ -1,0 +1,39 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//LawnSeedPicker//Clover window reminder//EN
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:clover-ky-20270701-week-before@lawnseedpicker.com
+DTSTAMP:20261224T000000Z
+DTSTART;VALUE=DATE:20270624
+DTEND;VALUE=DATE:20270625
+SUMMARY:Clover: about a week until sowing time
+DESCRIPTION:Time to get seed and check the lawn.\nIn a Unive
+ rsity of Kentucky study\, the July planting gave the most cl
+ over. That is a research planting date\, not a published win
+ dow. The source prints no exact start day\, so the reminder 
+ date is ours.\nCheck your ZIP: https://lawnseedpicker.com/wh
+ en-to-plant-clover?utm_source=calendar&utm_content=clover-we
+ ek-before#checker
+URL:https://lawnseedpicker.com/when-to-plant-clover?utm_sour
+ ce=calendar&utm_content=clover-week-before#checker
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:clover-ky-20270701-start@lawnseedpicker.com
+DTSTAMP:20261224T000000Z
+DTSTART;VALUE=DATE:20270701
+DTEND;VALUE=DATE:20270702
+SUMMARY:Clover: sowing time starts about now
+DESCRIPTION:Check your window again before you sow.\nIn a Un
+ iversity of Kentucky study\, the July planting gave the most
+  clover. That is a research planting date\, not a published 
+ window. The source prints no exact start day\, so the remind
+ er date is ours.\nCheck your ZIP: https://lawnseedpicker.com
+ /when-to-plant-clover?utm_source=calendar&utm_content=clover
+ -start#checker
+URL:https://lawnseedpicker.com/when-to-plant-clover?utm_sour
+ ce=calendar&utm_content=clover-start#checker
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR
