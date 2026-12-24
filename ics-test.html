@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Calendar button test</title>
+<style>body{font:18px/1.5 system-ui,sans-serif;margin:24px;max-width:520px}a,button{display:block;box-sizing:border-box;width:100%;margin:14px 0;padding:16px;border:0;border-radius:10px;background:#3d5a40;color:#fff;font:inherit;font-weight:700;text-align:center;text-decoration:none}</style></head>
+<body><h1>Calendar button test</h1><p>Tap each one. Which opens an "add to calendar" screen?</p>
+<a href="/ics-test.ics">Button A</a>
+<button type="button" id="b">Button B</button>
+<a id="c" href="#">Button C</a>
+<p>Nothing needs saving. Use Back between taps.</p>
+<script>
+var ics="BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//LawnSeedPicker//Clover window reminder//EN\r\nCALSCALE:GREGORIAN\r\nBEGIN:VEVENT\r\nUID:clover-md_de_dc-20270815-week-before@lawnseedpicker.com\r\nDTSTAMP:20261224T005910Z\r\nDTSTART;VALUE=DATE:20270808\r\nDTEND;VALUE=DATE:20270809\r\nSUMMARY:Clover: about a week until sowing time\r\nDESCRIPTION:Time to get seed and check the lawn.\\nUniversity\r\n  of Maryland Extension’s preferred time is late summer to ea\r\n rly fall. The source prints no exact start day\\, so the remi\r\n nder date is ours.\\nCheck your ZIP: https://lawnseedpicker.c\r\n om/when-to-plant-clover?utm_source=calendar&utm_content=clov\r\n er-week-before#checker\r\nURL:https://lawnseedpicker.com/when-to-plant-clover?utm_sour\r\n ce=calendar&utm_content=clover-week-before#checker\r\nTRANSP:TRANSPARENT\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:clover-md_de_dc-20270815-start@lawnseedpicker.com\r\nDTSTAMP:20261224T005910Z\r\nDTSTART;VALUE=DATE:20270815\r\nDTEND;VALUE=DATE:20270816\r\nSUMMARY:Clover: sowing time starts about now\r\nDESCRIPTION:Check your window again before you sow.\\nUnivers\r\n ity of Maryland Extension’s preferred time is late summer to\r\n  early fall. The source prints no exact start day\\, so the r\r\n eminder date is ours.\\nCheck your ZIP: https://lawnseedpicke\r\n r.com/when-to-plant-clover?utm_source=calendar&utm_content=c\r\n lover-start#checker\r\nURL:https://lawnseedpicker.com/when-to-plant-clover?utm_sour\r\n ce=calendar&utm_content=clover-start#checker\r\nTRANSP:TRANSPARENT\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+document.getElementById('b').onclick=function(){location.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar;charset=utf-8'}));};
+document.getElementById('c').href='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics);
+</script></body></html>
