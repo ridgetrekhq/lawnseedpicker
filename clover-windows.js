@@ -424,6 +424,20 @@ function icsText(s) {
   return s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
 }
 
+// One-tap alternative to the file: a prefilled Google Calendar event, saved by the
+// visitor. A link holds one event, so it uses the earlier day (a week before, if
+// that's still ahead) and names the sowing day in the title.
+export function googleCalendarUrl(rem) {
+  const e = rem.events[0];
+  const end = new Date(e.date.getFullYear(), e.date.getMonth(), e.date.getDate() + 1);
+  const day = rem.date.toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+  const page = CHECKER_PAGE + '?utm_source=calendar&utm_content=clover-google#checker';
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE' +
+    '&text=' + encodeURIComponent('Clover: sowing time starts about ' + day) +
+    '&dates=' + icsDay(e.date) + '/' + icsDay(end) +
+    '&details=' + encodeURIComponent('Time to get seed and check the lawn.\n' + reminderNote(rem) + '\nCheck your ZIP: ' + page);
+}
+
 // Calendar lines may not run past 75 bytes; 60 characters leaves room for curly quotes.
 function icsFold(line) {
   return (line.match(/.{1,60}/gu) || ['']).join('\r\n ');

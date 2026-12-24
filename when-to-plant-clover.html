@@ -52,6 +52,7 @@
   .calc-out .sec{border-top:1px dashed var(--line); margin-top:12px; padding-top:10px; font-size:.93rem}
   .calc-out .note{color:#5e6b60; font-size:.88rem}
   .calc-remind{margin:14px 0}
+  .calc-remind a.btn{color:#fff; font:inherit; font-weight:700; padding:10px 16px; border-radius:8px; background:var(--moss); margin:0}
   .calc-buy{margin-top:14px; font-size:.97rem}
   .calc-buy a{color:var(--moss); font-weight:700}
   .calc-buy p{margin:0 0 .4em; font-weight:700; color:var(--ink)}
@@ -354,7 +355,7 @@
 
 <script type="module">
   import { resolveZip } from '/picker/src/engine/zip.js';
-  import { cloverWindow, panelFor, PRODUCTS, amazonUrl, reminderFor, reminderNote, buildReminderIcs } from '/clover-windows.js';
+  import { cloverWindow, panelFor, PRODUCTS, amazonUrl, reminderFor, reminderNote, buildReminderIcs, googleCalendarUrl } from '/clover-windows.js';
 
   var form = document.getElementById('zipform');
   var input = document.getElementById('zip');
@@ -394,9 +395,12 @@
   function renderReminder(rem) {
     if (!rem) return '';
     var day = rem.date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-    var when = rem.events.length > 1 ? 'one reminder a week before and one on ' + day : 'one reminder on ' + day;
-    return '<div class="calc-remind"><p><button type="button" id="remindbtn">Remind me when it’s time (.ics)</button></p>' +
-      '<p class="note">Adds ' + when + ' to your calendar. ' + reminderNote(rem) + ' The file is made in your browser; no email needed.</p></div>';
+    var early = rem.events.length > 1;
+    return '<div class="calc-remind"><p><strong>Remind me when it’s time: ' + day + '</strong></p>' +
+      '<p class="row"><a class="btn" href="' + googleCalendarUrl(rem).replace(/&/g, '&amp;') + '" target="_blank" rel="noopener" data-calendar="google">Google Calendar</a>' +
+      '<button type="button" id="remindbtn">Apple or Outlook (.ics)</button></p>' +
+      '<p class="note">' + reminderNote(rem) + (early ? ' Google adds one entry a week before; the .ics file has a second on the day.' : '') +
+      ' If the file lands in your downloads, open it to add it. No email needed.</p></div>';
   }
 
   function render(r) {
@@ -450,7 +454,9 @@
       dl.href = url; dl.download = 'clover-sowing-reminder.ics';
       document.body.appendChild(dl); dl.click(); dl.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-      track('checker_calendar_download', base);
+      track('checker_calendar_download', Object.assign({ cta: 'ics' }, base));
+    } else if (a.dataset.calendar) {
+      track('checker_calendar_download', Object.assign({ cta: a.dataset.calendar }, base));
     } else if (a.dataset.retail) {
       track('checker_retail_click', Object.assign({ product_id: a.dataset.retail }, base));
     } else if (a.dataset.guide) {

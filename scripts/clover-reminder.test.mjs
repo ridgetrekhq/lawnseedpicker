@@ -1,7 +1,7 @@
 // Tests for the clover checker's calendar reminder. Run: node --test scripts/clover-reminder.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cloverWindow, reminderFor, reminderNote, buildReminderIcs } from '../clover-windows.js';
+import { cloverWindow, reminderFor, reminderNote, buildReminderIcs, googleCalendarUrl } from '../clover-windows.js';
 
 const day = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -36,6 +36,15 @@ test('the week-before event is dropped when it has passed', () => {
 test('a day we picked is labelled as ours; a printed date is not', () => {
   assert.match(reminderNote(rem('Maryland', '2026-12-22')), /reminder date is ours/);
   assert.doesNotMatch(reminderNote(rem('North Carolina', '2026-12-22')), /ours/);
+});
+
+test('Google Calendar link carries the earlier day and names the sowing day', () => {
+  const u = new URL(googleCalendarUrl(rem('North Carolina', '2026-12-22')));
+  assert.equal(u.searchParams.get('dates'), '20270908/20270909');
+  assert.equal(u.searchParams.get('text'), 'Clover: sowing time starts about September 15');
+  assert.match(u.searchParams.get('details'), /utm_content=clover-google#checker$/);
+  const late = new URL(googleCalendarUrl(rem('North Carolina', '2027-09-12')));
+  assert.equal(late.searchParams.get('dates'), '20270915/20270916');
 });
 
 test('calendar file is well formed', () => {
