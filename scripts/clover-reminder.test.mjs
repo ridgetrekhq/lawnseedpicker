@@ -64,10 +64,14 @@ test('every reminder has an up-to-date file in /calendar/, and no strays', () =>
   const dir = new URL('../calendar/', import.meta.url);
   const all = allReminders();
   for (const r of all) {
-    assert.equal(r.events.length, 2);
     assert.equal(fs.readFileSync(new URL('..' + reminderFile(r), import.meta.url), 'utf8'), buildReminderIcs(r, STAMP), reminderFile(r));
   }
   assert.equal(fs.readdirSync(dir).length, all.length);
+});
+
+test('the file never holds an entry that has already passed', () => {
+  assert.match(reminderFile(rem('North Carolina', '2027-09-07')), /20270915\.ics$/);
+  assert.match(reminderFile(rem('North Carolina', '2027-09-08')), /20270915-day\.ics$/);
 });
 
 test('the checker links to a file that exists, and falls back after the last year', () => {

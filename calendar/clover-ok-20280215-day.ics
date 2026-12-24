@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//LawnSeedPicker//Clover window reminder//EN
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:clover-ok-20280215-start@lawnseedpicker.com
+DTSTAMP:20261224T000000Z
+DTSTART;VALUE=DATE:20280215
+DTEND;VALUE=DATE:20280216
+SUMMARY:Clover: sowing time starts about now
+DESCRIPTION:Check your window again before you sow.\nTulsa M
+ aster Gardeners give a spring window of mid-February through
+  early April\, and say fall gives better results. The source
+  prints no exact start day\, so the reminder date is ours.\n
+ Check your ZIP: https://lawnseedpicker.com/when-to-plant-clo
+ ver?utm_source=calendar&utm_content=clover-start#checker
+URL:https://lawnseedpicker.com/when-to-plant-clover?utm_sour
+ ce=calendar&utm_content=clover-start#checker
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

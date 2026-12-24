@@ -446,16 +446,19 @@ export const REMINDER_YEARS = [2027, 2028, 2029];
 
 export function reminderFile(rem) {
   if (REMINDER_YEARS.indexOf(rem.date.getFullYear()) === -1) return null; // page falls back to a download
-  return '/calendar/clover-' + rem.group.replace(/_/g, '-') + '-' + icsDay(rem.date) + '.ics';
+  return '/calendar/clover-' + rem.group.replace(/_/g, '-') + '-' + icsDay(rem.date) + (rem.events.length === 1 ? '-day' : '') + '.ics';
 }
 
-// Every reminder that needs a file, seen from a month ahead so both entries are in it.
+// Every reminder that needs a file: one seen from a month ahead (both entries), and
+// one seen the day before (-day), so the last week doesn't add an entry in the past.
 export function allReminders() {
   const all = [];
   Object.keys(REMINDERS).forEach(function (group) {
     REMINDERS[group].forEach(function (w) {
       REMINDER_YEARS.forEach(function (y) {
-        all.push(reminderFor({ group: group, verdict: 'not_yet' }, new Date(y, w.m - 1, w.d - 30)));
+        [30, 1].forEach(function (ahead) {
+          all.push(reminderFor({ group: group, verdict: 'not_yet' }, new Date(y, w.m - 1, w.d - ahead)));
+        });
       });
     });
   });

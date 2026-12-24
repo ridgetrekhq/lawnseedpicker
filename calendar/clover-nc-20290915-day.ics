@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//LawnSeedPicker//Clover window reminder//EN
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:clover-nc-20290915-start@lawnseedpicker.com
+DTSTAMP:20261224T000000Z
+DTSTART;VALUE=DATE:20290915
+DTEND;VALUE=DATE:20290916
+SUMMARY:Clover: sowing time starts about now
+DESCRIPTION:Check your window again before you sow.\nNC Stat
+ e Extension’s best window for the Piedmont is September 15 t
+ o October 15.\nCheck your ZIP: https://lawnseedpicker.com/wh
+ en-to-plant-clover?utm_source=calendar&utm_content=clover-st
+ art#checker
+URL:https://lawnseedpicker.com/when-to-plant-clover?utm_sour
+ ce=calendar&utm_content=clover-start#checker
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR
