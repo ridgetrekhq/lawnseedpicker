@@ -21,6 +21,15 @@ test('next window date by area', () => {
   for (const [area, on, want] of cases) assert.equal(iso(rem(area, on).date), want, area + ' ' + on);
 });
 
+// Checked by group, so this also passes before the two states are in the checker's GROUPS.
+test('Missouri and Wyoming: right date, quiet while the season runs', () => {
+  const at = (group, on) => reminderFor({ group, verdict: 'no_dates' }, day(on));
+  for (const [g, on, want] of [['wy', '2027-01-05', '2027-03-15'], ['wy', '2027-06-01', '2028-03-15'],
+    ['mo', '2027-01-05', '2027-08-15'], ['mo', '2027-10-01', '2028-08-15']]) assert.equal(iso(at(g, on).date), want, g + ' ' + on);
+  for (const [g, on] of [['wy', '2027-04-20'], ['wy', '2027-05-31'], ['mo', '2027-08-15'], ['mo', '2027-09-30']]) assert.equal(at(g, on), null, g + ' ' + on);
+  assert.match(reminderNote(at('wy', '2027-01-05')), /40°F, so check your forecast first.*date is ours/);
+});
+
 test('no reminder while the window is open, or where the source gives nothing to date', () => {
   for (const [area, on] of [['North Carolina', '2027-09-20'], ['Oklahoma', '2027-03-05'], ['New Hampshire', '2027-09-05'],
     ['Maryland', '2027-08-01'], ['Michigan', '2027-09-01'], ['Kentucky', '2027-07-04'], ['Illinois (north)', '2027-05-01'],

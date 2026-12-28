@@ -372,7 +372,7 @@ export function cloverWindow(area, now) {
 // we picked inside a season the source names without dates; the text says so.
 // No reminder for areas whose source ties sowing to weather or soil temperature
 // (VA, OR), points to several seasons (IA, MN), or has no lawn window (VT, MA, rest).
-// The `ar` entry does nothing until Arkansas is in GROUPS.
+// The `ar`, `mo` and `wy` entries do nothing until those states are in GROUPS.
 const REMINDERS = {
   nc: [{ m: 9, d: 15, basis: 'NC State Extension’s best window for the Piedmont is September 15 to October 15.' }],
   ok: [
@@ -385,6 +385,8 @@ const REMINDERS = {
   mi: [{ m: 8, d: 15, own: true, lastMonth: 10, basis: 'A Michigan State University Extension answer gives late summer to early fall as the preferred time.' }],
   il: [{ m: 3, d: 1, own: true, basis: 'University of Illinois Extension says to plant between early spring and late summer.' }],
   ar: [{ m: 3, d: 1, own: true, basis: 'A University of Arkansas Cooperative Extension answer gives March to very early April.' }],
+  mo: [{ m: 8, d: 15, own: true, lastMonth: 9, basis: 'An archived University of Missouri Extension guide (2018) gives late summer or early spring.' }],
+  wy: [{ m: 3, d: 15, own: true, lastMonth: 5, basis: 'A Laramie County Master Gardeners article gives mid-March to mid-April, or when temperatures will stay above 40°F, so check your forecast first.' }],
 };
 
 const CHECKER_PAGE = 'https://lawnseedpicker.com/when-to-plant-clover';
@@ -396,7 +398,8 @@ export function reminderFor(r, now) {
   let best = null;
   for (const w of list) {
     const thisYear = new Date(today.getFullYear(), w.m - 1, w.d);
-    // A season-only area has no "open" verdict, so stay quiet while its season runs.
+    // Some areas can be plantable without an "open" verdict (a season with no dates, or
+    // Wyoming's temperature rule), so stay quiet until lastMonth ends.
     if (w.lastMonth && today >= thisYear && today.getMonth() + 1 <= w.lastMonth) return null;
     const date = thisYear > today ? thisYear : new Date(today.getFullYear() + 1, w.m - 1, w.d);
     if (!best || date < best.date) best = { group: r.group, date, own: !!w.own, basis: w.basis };
