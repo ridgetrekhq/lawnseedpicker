@@ -9,7 +9,7 @@ LawnSeedPicker answers the question "what grass seed should I plant?" with one t
 - [Grass seed picker](https://lawnseedpicker.com/picker/): The interactive calculator — zip code in, seed recommendation out
 - [When to plant clover](https://lawnseedpicker.com/when-to-plant-clover): A ZIP-code checker that shows the extension clover sowing window for your area, whether it's too late today, and what to do instead; areas with no lawn-specific source are told so
 - [When to plant grass seed](https://lawnseedpicker.com/when-to-plant-grass-seed): ZIP checker for your state's extension lawn seeding window, plus timing by grass type
-- [Clover seed calculator](https://lawnseedpicker.com/clover-seed-calculator): How much clover or microclover seed to buy for a given lawn size, shown as each seed seller's own published rate
+- [Clover seed calculator](https://lawnseedpicker.com/clover-seed-calculator): How much clover or microclover seed to buy for a given lawn size, with university and seed sellers' published rates side by side
 - [Watering new grass seed](https://lawnseedpicker.com/watering-new-grass-seed): Three-phase watering schedule and germination times by species
 
 ## Guides
@@ -26,7 +26,7 @@ LawnSeedPicker answers the question "what grass seed should I plant?" with one t
 - [Dog urine spots](https://lawnseedpicker.com/dog-urine-spots-lawn): Why spots happen and how to repair them
 - [Where to buy grass seed](https://lawnseedpicker.com/where-to-buy-grass-seed): Retailer comparison for quality seed
 - [Microclover vs. white clover](https://lawnseedpicker.com/microclover-vs-white-clover): Same species, different selection — what actually differs, which one belongs in a lawn, and why the bag's seeding rate isn't extension-verified
-- [Overseeding clover into an existing lawn](https://lawnseedpicker.com/overseeding-with-clover): Adding clover to a lawn you already have — fall and spring timing, the frost-seeding method, how much seed, and why vendor rates disagree
+- [Overseeding clover into an existing lawn](https://lawnseedpicker.com/overseeding-with-clover): Adding clover to a lawn you already have — fall and spring timing, the frost-seeding method, how much seed, and why published rates disagree
 - [Grass seed bag coverage claims](https://lawnseedpicker.com/seed-bag-coverage-claims): 43 retail listings — new-lawn vs. overseeding coverage, coated vs. uncoated, listing rates vs. extension rates. Dataset CC BY 4.0.
 - [Frost seeding clover into a lawn](https://lawnseedpicker.com/frost-seeding-clover): When frost seeding works (thin turf, freeze–thaw soil) and when it fails (thick turf, thatch, sandy soil), timing by soil condition, and fall preparation
 - [Dormant seeding: does it really work?](https://lawnseedpicker.com/dormant-seeding): Minnesota and Nebraska extension on whether dormant seeding works, why soil temperature (not the calendar) decides when, and where the sources disagree on snow and site prep
