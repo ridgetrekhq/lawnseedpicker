@@ -41,6 +41,10 @@ const SUPPRESS_TAGS = ['script', 'style', 'nav', 'header', 'footer'];
 const MONTH_RE =
   '(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t|tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)';
 
+// A number ends at a word boundary, or where a unit is set tight against it
+// ("50g", "2.5kg"), so a source's "50g" matches a page's "50 g" or "50 grams".
+const NUM_END = '(?:\\b|(?=(?:kg|mg|g|lbs?|oz|ml|mm|cm|ft|in)\\b))';
+
 function overlapsAny(ranges, start, end) {
   for (const [s, e] of ranges) {
     if (start < e && end > s) return true;
@@ -149,8 +153,8 @@ function scanNumbers(text, { classify = false } = {}) {
     claim(m.index, m.index + m[0].length);
   }
 
-  // Percentages
-  const pctRe = /\b(\d+(?:\.\d+)?)\s*%/g;
+  // Percentages, as a sign or as a word: "5%", "5 percent", "5 per cent"
+  const pctRe = /\b(\d+(?:\.\d+)?)(?:\s*%|\s+per\s?cent\b)/gi;
   for (const m of text.matchAll(pctRe)) {
     if (isConsumed(m.index, m.index + m[0].length)) continue;
     const value = +m[1];
@@ -180,7 +184,7 @@ function scanNumbers(text, { classify = false } = {}) {
   }
 
   // Ranges "2-3", "2–3", "2 to 3"
-  const rangeRe = /\b(\d[\d,]*(?:\.\d+)?)\s*(?:-|–|to)\s*(\d[\d,]*(?:\.\d+)?)\b/g;
+  const rangeRe = new RegExp(`\\b(\\d[\\d,]*(?:\\.\\d+)?)\\s*(?:-|–|to)\\s*(\\d[\\d,]*(?:\\.\\d+)?)${NUM_END}`, 'g');
   for (const m of text.matchAll(rangeRe)) {
     if (isConsumed(m.index, m.index + m[0].length)) continue;
     const a = parseFloat(m[1].replace(/,/g, ''));
@@ -192,7 +196,7 @@ function scanNumbers(text, { classify = false } = {}) {
   }
 
   // Plain numbers
-  const plainRe = /\b\d[\d,]*(?:\.\d+)?\b/g;
+  const plainRe = new RegExp(`\\b\\d[\\d,]*(?:\\.\\d+)?${NUM_END}`, 'g');
   for (const m of text.matchAll(plainRe)) {
     if (isConsumed(m.index, m.index + m[0].length)) continue;
     const raw = m[0];

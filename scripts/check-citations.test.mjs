@@ -200,6 +200,16 @@ const realFixtures = [
     label: 'fix 2 — adjacent CSV+JSON pair, any-of (CSV-only and JSON-only numbers)',
     html: '<p>Pennington Kentucky 31 Tall Fescue, 20 lb, covers 1,660 sq ft as a new lawn; tall fescue seed runs about 227,000 seeds per pound.<!-- src: data/seed-bag-coverage-2026.csv row 12 --><!-- src: lawn_species_database.json --></p>',
   },
+  {
+    id: 'R25',
+    label: 'unit set tight in the source: "50g" matches "50 grams"',
+    html: '<p>West Coast Seeds publishes 50 grams.<!-- src: WestCoastSeeds_Microclover Seeding Calculator.pdf p.1 --></p>',
+  },
+  {
+    id: 'R26',
+    label: 'percent sign in the source matches the word: "5%" and "5 percent"',
+    html: '<p>Hold clover to about 5 percent of the mix.<!-- src: WestCoastSeeds_Microclover Seeding Calculator.pdf p.1 --></p>',
+  },
 ];
 
 // ---------------------------------------------------------------------------
@@ -311,6 +321,16 @@ const wrongFixtures = [
     id: 'W14',
     label: 'adjacent pair — CSV supports every number, but the PDF member\'s quote is not on its page',
     html: '<p>Pennington Kentucky 31 Tall Fescue is a 20 lb bag.<!-- src: data/seed-bag-coverage-2026.csv row 12 --><!-- src: USDA_KENTUCKY BLUEGRASS Fact Sheet.pdf p.1 ("Kentucky bluegrass seeds are naturally blue-tinted") --></p>',
+  },
+  {
+    id: 'W17',
+    label: 'wrong number of grams, source prints "50g"',
+    html: '<p>West Coast Seeds publishes 60 grams.<!-- src: WestCoastSeeds_Microclover Seeding Calculator.pdf p.1 --></p>',
+  },
+  {
+    id: 'W18',
+    label: 'wrong percent as a word, source prints "5%"',
+    html: '<p>Hold clover to about 6 percent of the mix.<!-- src: WestCoastSeeds_Microclover Seeding Calculator.pdf p.1 --></p>',
   },
 ];
 
