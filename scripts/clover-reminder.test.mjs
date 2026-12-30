@@ -25,8 +25,8 @@ test('next window date by area', () => {
 test('Missouri and Wyoming: right date, quiet while the season runs', () => {
   const at = (group, on) => reminderFor({ group, verdict: 'no_dates' }, day(on));
   for (const [g, on, want] of [['wy', '2027-01-05', '2027-03-15'], ['wy', '2027-06-01', '2028-03-15'],
-    ['mo', '2027-01-05', '2027-08-15'], ['mo', '2027-10-01', '2028-08-15']]) assert.equal(iso(at(g, on).date), want, g + ' ' + on);
-  for (const [g, on] of [['wy', '2027-04-20'], ['wy', '2027-05-31'], ['mo', '2027-08-15'], ['mo', '2027-09-30']]) assert.equal(at(g, on), null, g + ' ' + on);
+    ['mo', '2027-01-05', '2027-03-01'], ['mo', '2027-05-01', '2027-08-15'], ['mo', '2027-10-01', '2028-03-01']]) assert.equal(iso(at(g, on).date), want, g + ' ' + on);
+  for (const [g, on] of [['wy', '2027-04-20'], ['wy', '2027-05-31'], ['mo', '2027-03-01'], ['mo', '2027-04-30'], ['mo', '2027-08-15'], ['mo', '2027-09-30']]) assert.equal(at(g, on), null, g + ' ' + on);
   assert.match(reminderNote(at('wy', '2027-01-05')), /40°F, so check your forecast first.*date is ours/);
 });
 

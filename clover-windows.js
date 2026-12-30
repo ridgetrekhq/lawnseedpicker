@@ -385,7 +385,10 @@ const REMINDERS = {
   mi: [{ m: 8, d: 15, own: true, lastMonth: 10, basis: 'A Michigan State University Extension answer gives late summer to early fall as the preferred time.' }],
   il: [{ m: 3, d: 1, own: true, basis: 'University of Illinois Extension says to plant between early spring and late summer.' }],
   ar: [{ m: 3, d: 1, own: true, basis: 'A University of Arkansas Cooperative Extension answer gives March to very early April.' }],
-  mo: [{ m: 8, d: 15, own: true, lastMonth: 9, basis: 'An archived University of Missouri Extension guide (2018) gives late summer or early spring.' }],
+  mo: [
+    { m: 3, d: 1, own: true, lastMonth: 4, basis: 'An archived University of Missouri Extension guide (2018) gives late summer or early spring.' },
+    { m: 8, d: 15, own: true, lastMonth: 9, basis: 'An archived University of Missouri Extension guide (2018) gives late summer or early spring.' },
+  ],
   wy: [{ m: 3, d: 15, own: true, lastMonth: 5, basis: 'A Laramie County Master Gardeners article gives mid-March to mid-April, or when temperatures will stay above 40°F, so check your forecast first.' }],
 };
 
