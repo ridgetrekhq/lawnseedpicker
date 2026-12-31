@@ -23,6 +23,10 @@ const GROUPS = {
   'Illinois (north)': 'il',
   'Illinois (central & south)': 'il',
   'Oklahoma': 'ok',
+  'Arkansas (south)': 'ar',
+  'Arkansas (central & north)': 'ar',
+  'Missouri': 'mo',
+  'Wyoming': 'wy',
   'New Hampshire': 'nh',
   'Oregon': 'or',
 };
@@ -40,7 +44,9 @@ const LINKS = {
 //   sow now (OK mid-Sep-Oct and mid-Feb-early Apr; IL early spring-late summer)
 //                                                 -> Miniclover + tall fescue blend (dataset v3, Dec 2026)
 //   sow now (NH mid-Aug to early Sep)            -> Miniclover + tall fescue blend (dataset v4, Dec 2026)
-//   season only, no dates (MN, MI, VA, IA, OR; NH early spring)        -> neutral lead + Miniclover + tall fescue blend
+//   sow now (AR March to very early April)       -> Miniclover + tall fescue blend (dataset v5, 2027)
+//   sow now (WY mid-March to mid-April)          -> Miniclover + tall fescue blend (dataset v5, 2027)
+//   season only, no dates (MN, MI, VA, IA, OR, MO; NH early spring; WY mid-Apr to May)      -> neutral lead + Miniclover + tall fescue blend
 //                                                    (Jon, 11/27/26, option A)
 //   window closed                                  -> the frost / dormant seeding guides
 //   no sourced window for the area                -> the grass seed calculator
@@ -83,7 +89,7 @@ export function panelFor(r) {
   if (r.verdict === 'no_dates') {
     return {
       kind: 'buy',
-      lead: 'Your source gives a season, not dates. When your season comes, here’s what to sow:',
+      lead: r.panelLead || 'Your source gives a season, not dates. When your season comes, here’s what to sow:',
       items: [
         { id: 'miniclover', note: '' },
         { id: 'tf_blend', note: 'Seeding the grass at the same time? ' },
@@ -269,6 +275,76 @@ export function cloverWindow(area, now) {
       r.verdict = 'not_yet';
       r.verdictText = 'Not a sowing time. The fall window, which the source calls best, opens mid-September.';
       r.next = 'Plan ahead: ' + LINKS.overseed + '.';
+    }
+    return r;
+  }
+
+  if (group === 'ar') {
+    r.headline = {
+      label: 'Lawn',
+      text: 'University of Arkansas Cooperative Extension (an “In the Garden” answer to a reader asking whether clover can be grown in Arkansas as a lawn, July 2016): the time period would be March to very early April. It advises scalping the lawn first, then broadcasting white clover seed. It gives no fall window for lawns.',
+    };
+    if (m === 3) {
+      r.verdict = 'open';
+      r.verdictText = 'Open now. You’re inside the source’s window, March to very early April.';
+      r.next = 'Ready to go: ' + LINKS.overseed + '.';
+    } else if (m === 4 && x <= 407) {
+      r.verdict = 'in_season';
+      r.verdictText = 'At the end of the window. The source says “very early April” and prints no exact last day; the checker counts April 1 to 7, which is our reading.';
+      r.next = 'Ready to go: ' + LINKS.overseed + '.';
+    } else if (m <= 2) {
+      r.verdict = 'not_yet';
+      r.verdictText = 'Not yet. The source’s window opens in March.';
+      r.next = 'Plan ahead: ' + LINKS.overseed + '.';
+    } else {
+      r.verdict = 'past';
+      r.verdictText = 'Past this year’s window. The lawn source gives spring only, March to very early April.';
+      r.next = 'Next: March. Arkansas’s pasture guidance gives a fall option; see the note below.';
+    }
+    r.secondary.push({
+      label: 'Pasture guidance',
+      text: 'University of Arkansas Cooperative Extension’s forage clover guide (FSA3137, revised 2025) says clovers should be planted between September 1 and November 1 into a prepared seedbed, or between October 15 and November 15 when seeded into existing sod. It was written for pastures, not lawns.',
+    });
+    return r;
+  }
+
+  if (group === 'mo') {
+    r.verdict = 'no_dates';
+    r.headline = {
+      label: 'Lawn (archived 2018 guide)',
+      text: 'University of Missouri Extension (guide M405, on pollinators, 2018): seeding in late summer or early spring is preferred in Missouri, so that clover and cool-season grasses germinate. It was written for eco-friendly lawn seed mixes sown into bare, freshly tilled soil, not for overseeding clover into grass. The guide was not on the Extension website when we checked on December 26, 2026; we read the copy in the university’s library archive.',
+    };
+    r.verdictText = 'The source gives seasons, not dates.';
+    r.next = 'Keeping the grass you have? See ' + LINKS.overseed + '.';
+    r.secondary.push({
+      label: 'Pasture guidance',
+      text: 'University of Missouri Extension’s forage seeding guide (G4652) gives these dates for ladino clover, a tall type of white clover: August to October, February to March for frost seeding, or spring up to mid-April. They’re based on central Missouri; the guide says to seed earlier in fall and later in spring in the north, and the reverse in the south. Written for forage, not lawns.',
+    });
+    return r;
+  }
+
+  if (group === 'wy') {
+    r.headline = {
+      label: 'Lawn (one county volunteer’s article)',
+      text: 'Laramie County Master Gardeners (an article by a University of Wyoming Extension Master Gardener apprentice, 2024): the best time to plant clover is early spring, around mid-March to mid-April, or when temperatures will stay above 40°F. The article gives no source for those dates. It comes from the Cheyenne area; colder and higher parts of Wyoming may need to wait longer.',
+    };
+    if (x >= 315 && x <= 415) {
+      r.verdict = 'in_season';
+      r.verdictText = 'You’re inside the article’s dates, around mid-March to mid-April. Check your forecast too: it also says temperatures should stay above 40°F.';
+      r.next = 'If it’s warm enough: ' + LINKS.overseed + '.';
+    } else if (x > 415 && m <= 5) {
+      r.verdict = 'no_dates';
+      r.verdictText = 'Past the article’s mid-March to mid-April dates, but it also allows planting when temperatures will stay above 40°F. The checker applies that through May, which is our reading.';
+      r.next = 'If your forecast now stays above 40°F: ' + LINKS.overseed + '.';
+      r.panelLead = 'The dates have passed, so go by temperature. If it stays above 40°F where you are, here’s what to sow:';
+    } else if (x < 315) {
+      r.verdict = 'not_yet';
+      r.verdictText = 'Not yet. The article’s dates start around mid-March, once temperatures will stay above 40°F.';
+      r.next = 'Plan ahead: ' + LINKS.overseed + '.';
+    } else {
+      r.verdict = 'past';
+      r.verdictText = 'Past this year’s planting time. The article recommends early spring and gives no fall window.';
+      r.next = 'Next: around mid-March, once temperatures will stay above 40°F.';
     }
     return r;
   }
