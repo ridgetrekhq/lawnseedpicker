@@ -3,3 +3,6 @@
 *.png binary
 *.jpg binary
 *.ico binary
+
+# Calendar files need CRLF line endings exactly as built.
+*.ics -text

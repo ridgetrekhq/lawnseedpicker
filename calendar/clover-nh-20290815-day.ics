@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//LawnSeedPicker//Clover window reminder//EN
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:clover-nh-20290815-start@lawnseedpicker.com
+DTSTAMP:20261224T000000Z
+DTSTART;VALUE=DATE:20290815
+DTEND;VALUE=DATE:20290816
+SUMMARY:Clover: sowing time starts about now
+DESCRIPTION:Check your window again before you sow.\nA UNH E
+ xtension Infoline answer gives late summer\, mid-August to e
+ arly September. The source prints no exact start day\, so th
+ e reminder date is ours.\nCheck your ZIP: https://lawnseedpi
+ cker.com/when-to-plant-clover?utm_source=calendar&utm_conten
+ t=clover-start#checker
+URL:https://lawnseedpicker.com/when-to-plant-clover?utm_sour
+ ce=calendar&utm_content=clover-start#checker
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//LawnSeedPicker//Clover window reminder//EN
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:clover-il-20280301-start@lawnseedpicker.com
+DTSTAMP:20261224T000000Z
+DTSTART;VALUE=DATE:20280301
+DTEND;VALUE=DATE:20280302
+SUMMARY:Clover: sowing time starts about now
+DESCRIPTION:Check your window again before you sow.\nUnivers
+ ity of Illinois Extension says to plant between early spring
+  and late summer. The source prints no exact start day\, so 
+ the reminder date is ours.\nCheck your ZIP: https://lawnseed
+ picker.com/when-to-plant-clover?utm_source=calendar&utm_cont
+ ent=clover-start#checker
+URL:https://lawnseedpicker.com/when-to-plant-clover?utm_sour
+ ce=calendar&utm_content=clover-start#checker
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR
